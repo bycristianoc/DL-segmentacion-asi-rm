@@ -1,7 +1,8 @@
 name: Deploy
 
-# Solo main despliega. Los pasos de despliegue se omiten mientras no existan las variables
-# del repositorio.
+# Solo main despliega la API (Cloud Run). El frente (Next.js) lo despliega Vercel desde Git:
+# producción con cada push a main y vistas previas con la rama dev. Este flujo se omite
+# mientras no existan las variables del repositorio.
 on:
   push:
     branches: [main]
@@ -43,6 +44,7 @@ jobs:
       - name: Desplegar
         env:
           ORIGINS: ${{ vars.ALLOWED_ORIGINS }}
+          ORIGIN_REGEX: ${{ vars.ALLOWED_ORIGIN_REGEX }}
         run: |
           gcloud run deploy sij-api \
             --image "$IMAGE" \
@@ -50,30 +52,6 @@ jobs:
             --region "${{ vars.GCP_REGION }}" \
             --service-account "${{ vars.GCP_RUNTIME_SA }}" \
             --cpu 2 --memory 4Gi \
-            --min-instances 0 --max-instances 1 --concurrency 4 --timeout 120 \
+            --max-instances 1 --concurrency 4 --timeout 120 --port 8000 \
             --allow-unauthenticated \
-            --set-env-vars "^@^ALLOWED_ORIGINS=${ORIGINS}"
-
-  web:
-    name: Web → Vercel
-    needs: [ci, api]
-    # corre aunque la API se haya omitido, pero no si algo falló
-    if: ${{ !cancelled() && !failure() && github.ref == 'refs/heads/main' && vars.VERCEL_PROJECT_ID != '' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-    defaults:
-      run:
-        working-directory: web
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - run: npm install --global vercel@68.0.0
-      - run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-      - run: vercel build --prod --token="$VERCEL_TOKEN"
-      - run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+            --set-env-vars "^@^ALLOWED_ORIGINS=${ORIGINS}@ALLOWED_ORIGIN_REGEX=${ORIGIN_REGEX}@MAX_UPLOAD_MB=30"

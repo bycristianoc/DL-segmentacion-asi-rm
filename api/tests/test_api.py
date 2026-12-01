@@ -27,3 +27,21 @@ def test_cors_solo_para_el_frontend(client):
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:3000"
     otro = client.get("/health", headers={"Origin": "https://ejemplo.invalid"})
     assert "access-control-allow-origin" not in otro.headers
+
+
+def test_cors_por_patron(monkeypatch):
+    monkeypatch.setenv("ALLOWED_ORIGIN_REGEX", r"https://sij-asi-rm.*\.vercel\.app")
+    from importlib import reload
+
+    import app.main as m
+
+    reload(m)
+    try:
+        with TestClient(m.app) as c:
+            ok = c.get("/health", headers={"Origin": "https://sij-asi-rm-git-dev-abc.vercel.app"})
+            assert ok.headers.get("access-control-allow-origin") == "https://sij-asi-rm-git-dev-abc.vercel.app"
+            no = c.get("/health", headers={"Origin": "https://otro.vercel.app"})
+            assert "access-control-allow-origin" not in no.headers
+    finally:
+        monkeypatch.delenv("ALLOWED_ORIGIN_REGEX")
+        reload(m)

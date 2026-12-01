@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
-from .config import EXAMPLES_DIR, MAX_UPLOAD_MB, MODEL_DIR, allowed_origins
+from .config import EXAMPLES_DIR, MAX_UPLOAD_MB, MODEL_DIR, allowed_origin_regex, allowed_origins
 from .service import analyze, load_upload
 from .sij_infer import SIJSegmenter, load_volume, normalize
 
@@ -44,8 +44,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="API de segmentación sacroilíaca", version="0.2.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=allowed_origins(), allow_methods=["GET", "POST"],
-                   allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins(), allow_origin_regex=allowed_origin_regex(),
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
 @app.exception_handler(ValueError)

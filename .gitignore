@@ -35,8 +35,5 @@ ml/results/logs/
 # Office
 ~$*
 
-# herramientas de diseño
-.taste-skill/
-
 # salida de compilación de LaTeX
 docs/articulo/build/
