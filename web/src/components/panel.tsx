@@ -35,7 +35,7 @@ export function Panel({ study, z, view, onGo, brightness, contrast, onBrightness
     ) : (
       <>
         {nf.format(r.voxels[side])}
-        <small>vóxeles</small>
+        <small title="Un vóxel es la unidad mínima de un volumen: el equivalente en 3D de un píxel.">vóxeles</small>
       </>
     );
 
@@ -61,8 +61,8 @@ export function Panel({ study, z, view, onGo, brightness, contrast, onBrightness
       <section className="enter" style={step()}>
         <p className="study-name">{s.series ? s.series : s.name}</p>
         <p className="study-meta mono">
-          {s.slices} {s.slices === 1 ? "corte" : "cortes"} · {s.width}×{s.height}
-          {spacing ? ` · ${spacing}` : ""}
+          {s.slices} {s.slices === 1 ? "corte" : "cortes"}, {s.width}×{s.height} píxeles
+          {spacing ? `, ${spacing}` : ""}
         </p>
         <p className="study-meta">
           {patientSide
@@ -76,12 +76,11 @@ export function Panel({ study, z, view, onGo, brightness, contrast, onBrightness
         </div>
       </section>
 
-      {(meta.warnings.length > 0 || meta.model.note) && (
+      {meta.warnings.length > 0 && (
         <section className="enter" style={step()}>
           {meta.warnings.map((w) => (
             <p key={w} className="alert alert-warn" role="note">{w}</p>
           ))}
-          {meta.model.note && <p className="alert alert-note" role="note">{meta.model.note}</p>}
         </section>
       )}
 
@@ -89,7 +88,7 @@ export function Panel({ study, z, view, onGo, brightness, contrast, onBrightness
         <h3>Hallazgos</h3>
         {none ? (
           <p className="alert alert-err" role="alert">
-            No se encontró la articulación. Compruebe que sea una resonancia coronal oblicua STIR de la pelvis.
+            No se encontró la articulación. Compruebe que sea una resonancia coronal oblicua de la pelvis con secuencia de inversión-recuperación con tau corto (STIR).
           </p>
         ) : (
           <>
@@ -180,24 +179,6 @@ export function Panel({ study, z, view, onGo, brightness, contrast, onBrightness
         <p className="small">La región en NIfTI se abre en 3D Slicer o ITK-SNAP: 0 fondo, 1 izquierda y 2 derecha de la pantalla.</p>
       </section>
 
-      <section className="enter" style={step()}>
-        <h3>Antes de usar este resultado</h3>
-        <ul className="limits">
-          {meta.limits.map((l) => (
-            <li key={l}>{l}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="enter keys-row" style={step()}>
-        <h3>Atajos</h3>
-        <div className="keys">
-          <span><kbd>↑</kbd> <kbd>↓</kbd> o la rueda: corte</span>
-          <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>: vista</span>
-          <span><kbd>C</kbd>: contorno</span>
-          <span><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd>: zoom</span>
-        </div>
-      </section>
     </aside>
   );
 }

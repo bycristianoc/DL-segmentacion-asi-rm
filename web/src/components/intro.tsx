@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { thumbnailUrl, type Example, type Health } from "@/lib/api";
-import { IconArrow, IconFolder, IconUpload } from "./icons";
+import { IconArrow, IconUpload } from "./icons";
 
 type Props = {
   health: Health | null;
@@ -16,7 +16,6 @@ type Props = {
 
 export function Intro({ health, examples, connection, dragging, onFiles, onExample, onRetry }: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
-  const dirInput = useRef<HTMLInputElement>(null);
   const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []).filter((f) => !f.name.startsWith("."));
     e.target.value = "";
@@ -29,22 +28,19 @@ export function Intro({ health, examples, connection, dragging, onFiles, onExamp
       <div>
         <h1>Delimitación automática de la articulación sacroilíaca</h1>
         <p className="lead">
-          Cargue una resonancia coronal oblicua STIR. Un modelo de aprendizaje profundo marca en cada corte la línea articular y el hueso subcondral de ambos lados.
+          Cargue una resonancia magnética coronal oblicua con secuencia de inversión-recuperación con tau corto (STIR). Un modelo de aprendizaje profundo marca en cada corte la línea articular y el hueso subcondral de ambos lados.
         </p>
         <p className="fact">
-          <span className="mono">9</span> estudios de entrenamiento · análisis en unos <span className="mono">3</span> segundos
+          Entrenado con <span className="mono">9</span> estudios. Análisis en unos <span className="mono">3</span> segundos.
         </p>
 
         <div className="actions">
           <button type="button" className="btn btn-primary" onClick={() => fileInput.current?.click()} disabled={connection !== "ok"}>
             <IconUpload /> Elegir archivo
           </button>
-          <button type="button" className="btn btn-quiet" onClick={() => dirInput.current?.click()} disabled={connection !== "ok"}>
-            <IconFolder /> Elegir carpeta DICOM
-          </button>
         </div>
         <p className="drop-hint">
-          O arrastre aquí un archivo, una carpeta o un .zip. Se admiten DICOM, NIfTI (.nii, .nii.gz) e imágenes sueltas.{limit} Los archivos se analizan sin guardarse.
+          O arrástrelo hasta aquí. Se admiten estudios DICOM (el formato que exporta el equipo de resonancia: seleccione todos sus archivos a la vez, o un .zip), archivos NIfTI (.nii, .nii.gz) e imágenes sueltas.{limit} Los archivos se analizan sin guardarse.
         </p>
         {connection === "error" && (
           <p className="alert alert-err" role="alert" style={{ marginTop: 16, maxWidth: 460 }}>
@@ -52,8 +48,11 @@ export function Intro({ health, examples, connection, dragging, onFiles, onExamp
           </p>
         )}
 
+        <p className="academic-note">
+          Herramienta de experimentación académica. No es un producto de diagnóstico médico preciso.
+        </p>
+
         <input ref={fileInput} type="file" hidden multiple accept=".dcm,.dicom,.ima,.zip,.nii,.gz,.raw,.png,.jpg,.jpeg" onChange={pick} />
-        <input ref={dirInput} type="file" hidden multiple onChange={pick} {...({ webkitdirectory: "" } as object)} />
       </div>
 
       <div className="examples">

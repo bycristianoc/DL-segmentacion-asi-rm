@@ -52,7 +52,7 @@ def _score(desc: str, has_ti: bool, n: int) -> tuple:
 
 def volume_from_dicom(blobs: list[bytes], name: str = "Estudio DICOM") -> tuple[Volume, list[str]]:
     """Devuelve (volumen, avisos). Si el estudio trae varias series elige la que más se parece a la de
-    entrenamiento (coronal STIR) y lo avisa."""
+    entrenamiento (coronal con inversión-recuperación) y lo avisa."""
     if len(blobs) > MAX_FILES:
         raise ValueError(f"Hay demasiados archivos ({len(blobs)}); se admiten hasta {MAX_FILES}.")
     series: dict[str, list] = defaultdict(list)
@@ -73,10 +73,10 @@ def volume_from_dicom(blobs: list[bytes], name: str = "Estudio DICOM") -> tuple[
     warnings: list[str] = []
     if len(series) > 1:
         warnings.append(f"El estudio trae {len(series)} series; se analizó «{desc or 'sin nombre'}», la más parecida "
-                        "a la de entrenamiento (coronal STIR).")
+                        "a la de entrenamiento (coronal, inversión-recuperación con tau corto, STIR).")
     if not (("STIR" in desc.upper()) or has_ti):
-        warnings.append(f"La serie «{desc or 'sin nombre'}» no parece una secuencia STIR; la red se entrenó solo con "
-                        "STIR y el resultado puede no ser confiable.")
+        warnings.append(f"La serie «{desc or 'sin nombre'}» no parece una secuencia de inversión-recuperación con "
+                        "tau corto (STIR); la red se entrenó solo con ese tipo de secuencia y el resultado puede no ser confiable.")
 
     first = group[0]
     iop = [float(v) for v in getattr(first, "ImageOrientationPatient", [1, 0, 0, 0, 1, 0])]

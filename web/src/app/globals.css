@@ -50,8 +50,9 @@ button { cursor: pointer; }
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 0 20px; height: 52px; border-bottom: 1px solid var(--line); background: var(--bg);
 }
-.brand { font-weight: 600; letter-spacing: -0.01em; font-size: 15px; display: flex; align-items: center; gap: 10px; }
-.brand-mark { width: 18px; height: 18px; color: var(--accent); flex: none; }
+.brand-row { display: flex; align-items: center; gap: 12px; }
+.brand { background: none; border: 0; padding: 0; font-weight: 600; letter-spacing: -0.01em; font-size: 15px; }
+@media (hover: hover) and (pointer: fine) { .brand:hover { color: var(--accent); } }
 .notice { color: var(--muted); font-size: 13px; text-align: right; }
 .main { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel); min-height: 0; }
 .workarea { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; min-width: 0; }
@@ -85,6 +86,7 @@ button { cursor: pointer; }
 .intro .fact { margin: 20px 0 0; font-size: 14px; color: var(--ink); }
 .intro .fact .mono { color: var(--accent); font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.academic-note { margin: 36px 0 0; padding-left: 14px; border-left: 2px solid var(--accent); font-size: 13px; color: var(--muted); max-width: 52ch; }
 .drop-hint { margin: 14px 0 0; font-size: 13px; color: var(--muted); max-width: 52ch; }
 .dropzone-active { outline: 2px dashed var(--accent); outline-offset: -12px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .intro, .dropzone-active { transition: background-color 150ms ease; }
@@ -177,8 +179,8 @@ kbd { font-family: var(--font-mono), monospace; font-size: 11px; padding: 1px 5p
 .finding { font-size: 15px; line-height: 1.5; }
 .finding b { font-weight: 600; }
 .sides { display: grid; gap: 10px; margin-top: 14px; }
-.side { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
-.dot { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
+.side { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.dot { width: 12px; height: 12px; border-radius: 3px; }
 .side .name { font-size: 13px; color: var(--muted); line-height: 1.35; }
 .side .val { font-size: 17px; font-weight: 500; text-align: right; }
 .side .val small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
@@ -220,7 +222,6 @@ kbd { font-family: var(--font-mono), monospace; font-size: 11px; padding: 1px 5p
   .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .topbar .notice { display: none; }
   .toolbar { gap: 10px 14px; }
-  .keys-row { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

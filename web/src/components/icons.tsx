@@ -23,9 +23,6 @@ export const IconDownload = (p: SVGProps<SVGSVGElement>) => (
 export const IconArrow = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}><path d="M9 6l6 6-6 6" /></svg>
 );
-export const IconMark = (p: SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...p}>
-    <path d="M7 3c-1.5 4-1.5 9 0 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-    <path d="M17 3c1.5 4 1.5 9 0 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-  </svg>
+export const IconBack = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}><path d="M15 6l-6 6 6 6" /></svg>
 );

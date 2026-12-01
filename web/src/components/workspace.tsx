@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, analyzeExample, analyzeFiles, getExamples, getHealth, type Example, type Health } from "@/lib/api";
 import { filesFromDrop } from "@/lib/files";
 import { decodeStudy, type Study } from "@/lib/study";
-import { IconMark } from "./icons";
+import { IconBack } from "./icons";
 import { Intro } from "./intro";
 import { Viewer } from "./viewer";
 
@@ -102,11 +102,17 @@ export function Workspace() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">
-          <IconMark className="brand-mark" />
-          Articulación sacroilíaca
+        <div className="brand-row">
+          {phase.kind !== "idle" && (
+            <button type="button" className="btn btn-quiet btn-small" onClick={reset}>
+              <IconBack /> Inicio
+            </button>
+          )}
+          <button type="button" className="brand" onClick={reset} aria-label="Ir al inicio">
+            Articulación sacroilíaca
+          </button>
         </div>
-        <p className="notice">Uso académico · No es un dispositivo médico</p>
+        <p className="notice">Uso académico</p>
       </header>
 
       <div className="main">

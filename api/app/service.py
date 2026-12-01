@@ -18,7 +18,7 @@ _LOCK = threading.Semaphore(1)  # una inferencia a la vez: cada una usa ~2 GB de
 
 DICOM_EXT = (".dcm", ".dicom", ".ima")
 LIMITS = [
-    "Se entrenó con 9 estudios coronales oblicuos STIR de un solo origen; en otros equipos o secuencias el "
+    "Se entrenó con 9 estudios coronales oblicuos de inversión-recuperación con tau corto (STIR) de un solo origen; en otros equipos o secuencias el "
     "resultado puede ser distinto.",
     "Delimita la anatomía; no indica sacroileítis ni ningún otro hallazgo.",
     "Las máscaras de entrenamiento no fueron validadas por un radiólogo.",
