@@ -2,7 +2,7 @@
 
 import { base64ToBlob, describeSpacing, downloadBlob, nf, nf1, type Study } from "@/lib/study";
 import { certaintyGradient, type View } from "@/lib/render";
-import { IconDownload, IconPlus } from "./icons";
+import { IconDownload } from "./icons";
 
 type Props = {
   study: Study;
@@ -13,11 +13,10 @@ type Props = {
   contrast: number;
   onBrightness: (v: number) => void;
   onContrast: (v: number) => void;
-  onNew: () => void;
   getCanvases: () => { base: HTMLCanvasElement; over: HTMLCanvasElement };
 };
 
-export function Panel({ study, z, view, onGo, brightness, contrast, onBrightness, onContrast, onNew, getCanvases }: Props) {
+export function Panel({ study, z, view, onGo, brightness, contrast, onBrightness, onContrast, getCanvases }: Props) {
   const { meta } = study;
   const s = meta.study;
   const r = meta.result;
@@ -64,16 +63,11 @@ export function Panel({ study, z, view, onGo, brightness, contrast, onBrightness
           {s.slices} {s.slices === 1 ? "corte" : "cortes"}, {s.width}×{s.height} píxeles
           {spacing ? `, ${spacing}` : ""}
         </p>
-        <p className="study-meta">
-          {patientSide
-            ? "Orientación leída del archivo: la izquierda de la pantalla es la derecha del paciente."
-            : "El archivo no indica la orientación; izquierda y derecha son las de la pantalla."}
-        </p>
-        <div style={{ marginTop: 12 }}>
-          <button type="button" className="btn btn-quiet btn-small" onClick={onNew}>
-            <IconPlus /> Analizar otro estudio
-          </button>
-        </div>
+        {patientSide && (
+          <p className="study-meta">
+            Orientación leída del archivo: la izquierda de la pantalla es la derecha del paciente.
+          </p>
+        )}
       </section>
 
       {meta.warnings.length > 0 && (

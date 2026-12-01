@@ -16,7 +16,7 @@ const VIEWS = [
 
 const MAX_ZOOM = 5;
 
-export function Viewer({ study, onNew }: { study: Study; onNew: () => void }) {
+export function Viewer({ study }: { study: Study }) {
   const { meta, w, h } = study;
   const n = meta.study.slices;
   const res = meta.result;
@@ -184,7 +184,6 @@ export function Viewer({ study, onNew }: { study: Study; onNew: () => void }) {
         contrast={contrast}
         onBrightness={setBrightness}
         onContrast={setContrast}
-        onNew={onNew}
         getCanvases={() => ({ base: base.current!, over: over.current! })}
       />
     </>

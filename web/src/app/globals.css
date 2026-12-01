@@ -159,14 +159,15 @@ kbd { font-family: var(--font-mono), monospace; font-size: 11px; padding: 1px 5p
 /* ---------------------------------------------------------------- línea de tamaños por corte */
 .timeline { padding: 10px 16px 12px; border-top: 1px solid var(--line); background: var(--bg); }
 .timeline-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--muted); margin-bottom: 6px; gap: 12px; }
-.tl { position: relative; height: 86px; cursor: pointer; touch-action: none; border-radius: 4px; }
-.tl-col { position: absolute; top: 0; bottom: 14px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 1px; }
-.tl-col.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.tl { position: relative; height: 98px; cursor: pointer; touch-action: none; border-radius: 4px; }
+.tl-col { position: absolute; top: 12px; bottom: 14px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 1px; }
+.tl-col.sel::before { content: ""; position: absolute; inset: -12px 0 -14px; background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 3px; z-index: -1; }
+.tl-col { z-index: 0; }
 .tl-bar { width: 40%; max-width: 12px; border-radius: 2px 2px 0 0; }
 .tl-bar.l { background: var(--left); } .tl-bar.r { background: var(--right); }
 .tl-num { position: absolute; bottom: -14px; left: 0; right: 0; text-align: center; font-size: 10px; line-height: 14px; color: var(--muted); }
 .tl-col.sel .tl-num { color: var(--ink); font-weight: 600; }
-.tl-flag { position: absolute; top: -1px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--ink); }
+.tl-flag { position: absolute; top: -9px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--ink); }
 
 /* ---------------------------------------------------------------- panel */
 .panel { border-left: 1px solid var(--line); overflow: auto; background: var(--bg); min-height: 0; }

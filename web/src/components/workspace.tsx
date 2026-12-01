@@ -140,7 +140,7 @@ export function Workspace() {
           </div>
         )}
 
-        {phase.kind === "ready" && <Viewer key={phase.key} study={phase.study} onNew={reset} />}
+        {phase.kind === "ready" && <Viewer key={phase.key} study={phase.study} />}
       </div>
 
       {dragging && connection === "ok" && (
