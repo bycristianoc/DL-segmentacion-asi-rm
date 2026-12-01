@@ -33,7 +33,7 @@ Pruebas: `cd api && .venv/bin/python -m pytest -q` · `cd web && npm run lint &&
 
 ## Ramas
 
-`rama de trabajo → PR → dev → PR → main`. Solo `main` despliega. Ver [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+`rama de trabajo → PR → dev → PR → main`. Solo `main` despliega.
 
 ## Qué hace
 
@@ -43,8 +43,7 @@ Pruebas: `cd api && .venv/bin/python -m pytest -q` · `cd web && npm run lint &&
 3. El visor muestra las marcas, el mapa de certeza, el tamaño por corte y los cortes a revisar, y permite
    descargar la región en NIfTI.
 
-Los casos de prueba se analizan solo con la red que no los vio al entrenar. Límites y desempeño real:
-`docs/REVISION_EXHAUSTIVA.md`.
+Los casos de prueba se analizan solo con la red que no los vio al entrenar.
 
 ## Datos
 

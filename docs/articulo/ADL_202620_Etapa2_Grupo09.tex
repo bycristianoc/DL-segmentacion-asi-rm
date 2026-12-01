@@ -1,0 +1,549 @@
+% =====================================================================
+% Etapa 2: formato IEEE (Transactions and Journals), dos columnas.
+% Compilar con XeLaTeX:   latexmk -xelatex ADL_202620_Etapa2_Grupo09.tex
+% =====================================================================
+\documentclass[journal,10pt,letterpaper]{IEEEtran}
+
+% ---------------------------------------------------------------------
+% Idioma
+% ---------------------------------------------------------------------
+\usepackage[spanish]{babel}
+
+% ---------------------------------------------------------------------
+% Tipografía: Times New Roman (si no está instalada, TeX Gyre Termes,
+% de métricas equivalentes)
+% ---------------------------------------------------------------------
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}[SmallCapsFont={texgyretermes-regular.otf}, SmallCapsFeatures={Letters=SmallCaps}]%
+}{%
+  \setmainfont{texgyretermes-regular.otf}[Extension=, BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf, BoldItalicFont=texgyretermes-bolditalic.otf]%
+}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}[Scale=0.88]}{\setmonofont{texgyrecursor-regular.otf}[Extension=, Scale=0.88]}
+
+% ---------------------------------------------------------------------
+% Nombres en español con las convenciones de IEEE
+% ---------------------------------------------------------------------
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\figurename}{Fig.}%
+  \renewcommand{\abstractname}{Resumen}%
+  \renewcommand{\refname}{Referencias}%
+  \renewcommand{\IEEEkeywordsname}{Índice de Términos}%
+}
+
+% ---------------------------------------------------------------------
+% Tablas, figuras, listas y enlaces
+% ---------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[inline]{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+% ---------------------------------------------------------------------
+% Márgenes (columnas de IEEE) con espacio para el encabezado
+% ---------------------------------------------------------------------
+\usepackage[letterpaper, top=2.7cm, bottom=2.2cm, left=1.7cm, right=1.7cm,
+            headheight=1.5cm, headsep=0.5cm]{geometry}
+
+% ---------------------------------------------------------------------
+% Encabezado de la etapa 1: logo a la izquierda, curso a la derecha
+% ---------------------------------------------------------------------
+\usepackage{fancyhdr}
+
+\newcommand{\depto}{Departamento de Ingeniería de Sistemas y Computación}
+\newcommand{\materia}{MINE-4210: Análisis con Deep Learning}
+\newcommand{\logoEncabezado}{img/utils/logo_header_negro.png}
+
+\newcommand{\logoEncabezadoBloque}{%
+  \raisebox{-0.45cm}{\includegraphics[height=1.3cm]{\logoEncabezado}}%
+}
+\newcommand{\textoEncabezadoBloque}{%
+  \parbox[c][1.3cm][c]{10cm}{\small\raggedleft \depto\\ \materia}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\logoEncabezadoBloque}
+\fancyhead[R]{\textoEncabezadoBloque}
+\fancyfoot[R]{\small\thepage}
+
+% La primera página (y las "plain") llevan el mismo encabezado
+\fancypagestyle{IEEEtitlepagestyle}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyhead[L]{\logoEncabezadoBloque}%
+  \fancyhead[R]{\textoEncabezadoBloque}%
+  \fancyfoot[R]{\small\thepage}%
+}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyhead[L]{\logoEncabezadoBloque}%
+  \fancyhead[R]{\textoEncabezadoBloque}%
+  \fancyfoot[R]{\small\thepage}%
+}
+
+\hyphenation{Med-SAM U-Net sa-cro-ilía-ca}
+
+\begin{document}
+
+\title{Segmentación de la articulación sacroilíaca en resonancia magnética mediante anotación asistida con MedSAM y una red U-Net 2.5D}
+
+\author{Cristian Felipe Ochoa Osorio, David Alejandro Abril Medina, Andrés Felipe Lamprea Lucero\ y Yefran David Céspedes Cortés\\[3pt]
+{\normalfont\small MINE-4210 Análisis con Deep Learning, Departamento de Ingeniería de Sistemas y Computación,\\
+Universidad de los Andes, Bogotá, Colombia\\[2pt]
+c.ochoao@uniandes.edu.co, d.abrilm@uniandes.edu.co, a.lampreal@uniandes.edu.co, y.cespedes@uniandes.edu.co\\[2pt]
+Diciembre de 2026}}
+
+\maketitle
+
+\begin{abstract}
+\textit{La resonancia magnética (RM) de las articulaciones sacroilíacas (ASI) es la principal herramienta de imagen para identificar sacroileítis activa en la espondiloartritis axial, pero su lectura depende de la experiencia del observador y no existen conjuntos públicos con segmentaciones de la articulación. Este trabajo propone un flujo de dos etapas para segmentar automáticamente la región periarticular de la ASI con pocos datos. Primero, se generaron máscaras con modelos fundacionales guiados por cajas (}\textbf{\textit{Segment Anything Model}}\textit{, SAM, y su versión médica, MedSAM) sobre los nueve volúmenes de un conjunto público sin máscaras y se corrigieron con un protocolo documentado y reproducible. Con 72 cajas dibujadas en cortes clave, las máscaras iniciales de MedSAM alcanzaron un Dice de 0,938 ± 0,080 frente a la referencia corregida (construida a partir de ellas), comparado con 0,741 ± 0,090 de SAM; fue necesario corregir manualmente 24 de 99 cortes (24 \%), y las cajas superaron claramente a un clic como indicación. Segundo, con estas referencias se entrenó una U-Net con codificador ResNet18 preentrenado, que recibe tres cortes adyacentes (2.5D) y no requiere indicaciones del usuario. En validación cruzada de tres particiones a nivel de paciente obtuvo un Dice de 0,644 ± 0,037, frente a 0,640 ± 0,070 de la variante 2D, con una distancia de Hausdorff al percentil 95 de 30,8 ± 12,1 píxeles. El modelo se integró en una aplicación web, con una API (FastAPI) y un visor (Next.js), que permite cargar un estudio DICOM o NIfTI, revisar la segmentación corte a corte y descargar la región delimitada. Los resultados muestran que la anotación asistida reduce el esfuerzo de construir referencias y que una red compacta alcanza un desempeño moderado con solo nueve pacientes, sin diferencia significativa entre las variantes 2D y 2.5D, aunque la referencia no fue validada por un radiólogo y la generalización a otros equipos aún debe evaluarse.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+articulación sacroilíaca, espondiloartritis axial, MedSAM, segmentación de imágenes médicas, U-Net 2.5D
+\end{IEEEkeywords}
+
+\section{Introducción}
+
+La espondiloartritis axial (EspAax) es una enfermedad inflamatoria crónica que afecta principalmente el esqueleto axial y se manifiesta con dolor lumbar de inicio temprano. Su diagnóstico suele retrasarse: una revisión sistemática de 64 estudios estimó un retraso medio de 6,7 años entre el inicio de los síntomas y el diagnóstico, sin mejoría a lo largo del tiempo \cite{r20}, en parte porque los cambios radiográficos aparecen tarde. La RM de las ASI permite detectar la inflamación antes que la radiografía: según el grupo de trabajo de RM de la \textit{Assessment of SpondyloArthritis international Society} (ASAS), el edema de médula ósea en el hueso subcondral es el hallazgo que define la sacroileítis activa \cite{r9}. Sin embargo, la interpretación de estas imágenes depende de la experiencia del lector, lo que dificulta construir análisis reproducibles y automatizados.
+
+El aprendizaje profundo ha mostrado que es posible detectar cambios compatibles con EspAax directamente en la RM \cite{r2}. Un paso previo útil para muchos de estos análisis es delimitar la \textit{región articular}: restringir el análisis a la línea articular y al hueso subcondral adyacente reduce la influencia de estructuras irrelevantes y permite cuantificar lesiones dentro de una región estandarizada. El obstáculo principal es la falta de datos anotados: el único conjunto público identificado con RM de ASI \cite{r4} contiene nueve volúmenes de pacientes con sacroileítis y ninguna máscara de segmentación, y anotar volúmenes completos a mano es costoso.
+
+\textit{Problema.} No existe una forma automática y reproducible de delimitar la región articular de la ASI en RM, ni datos públicos anotados para construirla. Este proyecto, desarrollado en colaboración con la Fundación Santa Fe de Bogotá (FSFB), aborda ambas carencias con un alcance acotado: segmenta la estructura anatómica y no diagnostica la sacroileítis. Desde el punto de vista de negocio (impacto clínico) busca: (a) facilitar la delimitación de la ASI en RM; (b) reducir el esfuerzo de construir segmentaciones mediante anotación asistida; (c) generar una región de interés estandarizada para análisis posteriores de la sacroileítis; (d) evaluar la viabilidad del aprendizaje profundo con pocos datos anotados, y (e) entregar un procedimiento reproducible que la FSFB pueda evaluar en una cohorte independiente.
+
+\textit{Objetivos.} El objetivo general es evaluar un flujo de anotación asistida por modelos fundacionales y de segmentación automática con U-Net de la ASI en RM, en un escenario con pocos datos anotados. Los objetivos específicos, cada uno con un indicador verificable (su cumplimiento se contrasta en la Tabla VIII), son:
+
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=0pt,topsep=2pt]
+\item preparar los volúmenes de RM (volúmenes leídos y verificados);
+\item generar máscaras iniciales con SAM y MedSAM, comparando cajas y puntos como indicación (Dice frente a la referencia);
+\item corregirlas con un criterio definido y cuantificar la corrección necesaria (cortes corregidos e interacciones del anotador);
+\item entrenar una U-Net 2D y una 2.5D con validación a nivel de paciente (ningún paciente compartido entre entrenamiento y prueba);
+\item evaluar el desempeño con Dice como métrica principal y analizar su variabilidad entre particiones y el riesgo de sobreajuste (Dice ± DE, intervalo de confianza y Dice por partición);
+\item integrar todo en un pipeline reproducible y desplegar el modelo en una aplicación para un usuario final (scripts ejecutables y aplicación funcional), y
+\item de forma opcional, evaluar el modelo en una cohorte independiente de la FSFB (métricas externas).
+\end{enumerate}
+
+Las contribuciones son: un protocolo de anotación asistida reproducible, en el que cada corrección queda registrada y puede medirse; una comparación de SAM y MedSAM, guiados con cajas o con un clic, como asistentes de anotación para esta anatomía; una evaluación de la U-Net 2D frente a la 2.5D, con una ablación del preentrenamiento, usando particiones por paciente; y una aplicación web con el modelo, todo con código abierto.
+
+\section{Revisión del estado del arte}
+
+\textit{Aprendizaje profundo en RM de ASI.} La mayoría de los trabajos se enfoca en la clasificación. Bressem et al. \cite{r2} entrenaron una red con cohortes multicéntricas para detectar cambios inflamatorios y estructurales indicativos de EspAax, con un área bajo la curva ROC (AUC) de 0,94 para cambios inflamatorios. La segmentación ha recibido menos atención: Li et al. \cite{r10} propusieron una 2.5D-Attention U-Net, que combina rasgos convolucionales 2D y 3D, para segmentar metaplasia grasa en RM de ASI con datos de 706 pacientes de dos centros (validación cruzada de cuatro particiones en uno y 20 pacientes del otro como prueba externa), y obtuvieron un Dice de 81,86 ± 1,55 \% en validación interna y 85,44 ± 6,09 \% en la prueba externa. Además, con la asistencia del modelo el Dice de un residente de radiología pasó de 75,70 \% a 82,87 \%, lo que ilustra el valor de la segmentación asistida. Ambos trabajos tienen dos límites para nuestro problema: el primero clasifica el estudio completo y no produce una región de interés, y el segundo segmenta una lesión, no la articulación; además, dependen de cohortes grandes anotadas por especialistas que no son públicas, por lo que no pueden reproducirse ni reutilizarse.
+
+\textit{Modelos fundacionales para segmentación.} SAM (\textit{Segment Anything Model}) \cite{r8} se entrenó con más de mil millones de máscaras de imágenes naturales y segmenta a partir de indicaciones (\textit{prompts}) como puntos o cajas. MedSAM \cite{r11}, su versión médica, lo ajustó con más de 1,5 millones de pares imagen-máscara médicos de diez modalidades. Mazurowski et al. \cite{r13} evaluaron SAM en 19 conjuntos médicos y encontraron un desempeño muy variable (intersección sobre la unión, IoU, entre 0,11 en RM de columna y 0,87 en radiografía de cadera), mejor con cajas que con puntos y peor en objetos de bordes ambiguos. Más recientemente, SAM 2 \cite{r16} extendió el modelo a video, con una memoria que propaga la máscara entre cuadros. Estos modelos son candidatos naturales para acelerar la anotación, pero tienen tres límites: necesitan una indicación por estructura (y, en SAM y MedSAM, por corte), de modo que no son automáticos; sus salidas no pueden tomarse como referencia sin revisión humana, y su utilidad para la ASI —una estructura delgada y de bordes ambiguos, el caso desfavorable según \cite{r13}— no ha sido reportada.
+
+\textit{Aprendizaje con pocos datos.} La U-Net \cite{r17} se diseñó para aprovechar pocas imágenes anotadas mediante una arquitectura codificador-decodificador con conexiones de salto y aumento de datos. nnU-Net \cite{r7} mostró que una configuración estandarizada del preprocesamiento y el entrenamiento supera a muchos métodos especializados. Con muestras pequeñas, las particiones deben hacerse por paciente, porque los cortes de un mismo volumen están correlacionados, y conviene reportar la variabilidad entre particiones \cite{r12}. Todos estos métodos suponen que ya existen máscaras de referencia: resuelven el aprendizaje, pero no la falta de anotaciones.
+
+\textit{Brecha y ubicación del proyecto.} La Tabla I compara los trabajos anteriores. Unos necesitan grandes cohortes anotadas que no están disponibles; otros reducen el esfuerzo de anotar, pero no son automáticos ni se han evaluado en la ASI. No existe un flujo abierto que, partiendo de datos públicos sin máscaras, combine la anotación asistida por modelos fundacionales con una red de segmentación entrenada con pocos pacientes para la ASI, y que cuantifique el esfuerzo de corrección. Este trabajo se ubica en esa intersección: usa los modelos fundacionales solo para construir la referencia y una red compacta para segmentar sin indicaciones, y deja un procedimiento y unas máscaras públicas que pueden evaluarse después con la cohorte de la FSFB.
+
+\begin{table*}[!t]
+\caption{Trabajos relacionados y ubicación de este proyecto.}
+\label{tab:I}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Trabajo} & \textbf{Tarea} & \textbf{Datos} & \textbf{Método y resultado} & \textbf{Límite frente a este problema} \\ \midrule
+Bressem et al. \cite{r2} & Clasificar cambios de EspAax & Cohortes multicéntricas & Red convolucional; AUC 0,94 & Clasifica el estudio; no delimita la articulación \\
+Li et al. \cite{r10} & Segmentar metaplasia grasa & 706 pacientes, dos centros & 2.5D-Attention U-Net; Dice 81,9 \% y 85,4 \% & Segmenta una lesión; exige una cohorte grande anotada \\
+Mazurowski et al. \cite{r13} & Evaluar SAM en imagen médica & 19 conjuntos médicos & SAM con puntos y cajas; IoU 0,11 a 0,87 & No incluye la ASI ni entrena un modelo con las máscaras \\
+Ma et al. \cite{r11} & Segmentar con indicaciones (MedSAM) & 1,5 millones de pares imagen-máscara & SAM ajustado a diez modalidades médicas & Una caja por estructura y corte; sin evaluar en la ASI \\
+Isensee et al. \cite{r7} & Segmentación supervisada (nnU-Net) & Conjuntos con máscaras & U-Net autoconfigurada & Supone máscaras de referencia; no resuelve su falta \\
+Este trabajo & Segmentar la región de la ASI & 9 volúmenes sin máscaras & MedSAM y corrección; U-Net 2.5D, Dice 0,644 & Referencia sin radiólogo; nueve pacientes \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Metodología}
+
+Siguiendo el proceso de aprendizaje a partir de datos, el trabajo se organizó en cinco fases (Fig. 1): (1) entendimiento del problema y de los datos (secciones I y III-A); (2) preparación de los datos y construcción de la referencia mediante anotación asistida (III-B y III-C); (3) modelado (III-D); (4) evaluación (III-E y IV), y (5) despliegue (III-G y IV-C).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{img/figuras/fig1.png}
+\caption{Fases del proceso de aprendizaje. Arriba, construcción de la referencia (anotación asistida); abajo, entrenamiento, evaluación y despliegue del modelo.}
+\label{fig:1}
+\end{figure*}
+
+\subsection{Datos}
+
+Se usaron los nueve volúmenes de ASI del conjunto \textit{Knee and sacroiliac joints MRI scans} \cite{r4} (licencia CC BY 4.0), descargados con un script que verifica el tamaño y el hash SHA-256 de cada archivo. Cada volumen es un archivo .raw de 16 bits \textit{big-endian} de 400 × 400 píxeles con 18 a 24 cortes (181 cortes en total); la geometría se lee del nombre del archivo. La inspección visual mostró cortes coronales oblicuos con supresión grasa y líquido brillante (compatibles con una secuencia STIR, \textit{short tau inversion recovery}, que el conjunto no declara), ordenados de anterior a posterior, y lesiones de edema óseo en varios pacientes. El conjunto no publica el espaciado de vóxel ni la orientación anatómica, por lo que las medidas se reportan en píxeles y «izquierda/derecha» se refiere a los lados de la imagen. La intensidad máxima varía entre 557 y 2891 según el volumen. Los principales retos fueron la falta de máscaras, el tamaño muy reducido de la muestra, la heterogeneidad de intensidades, las lesiones que alteran el aspecto de la articulación, los vasos que la cruzan en los cortes anteriores y la dificultad de identificar la línea articular en los cortes más posteriores (Fig. 2).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{img/figuras/fig2.png}
+\caption{Un corte central de cada uno de los nueve volúmenes (SIJ\_k corresponde al paciente Pk), tras la normalización. Se aprecian las diferencias de contraste y de anatomía y las lesiones brillantes de edema (por ejemplo, P2 y P7).}
+\label{fig:2}
+\end{figure}
+
+\textit{Calidad de los datos.} El conjunto es pequeño y poco documentado, lo que condiciona todo el diseño: (a) no trae máscaras ni metadatos (secuencia, equipo, espaciado, orientación o datos demográficos), así que no es posible estratificar ni convertir medidas a milímetros; (b) las intensidades no están calibradas entre volúmenes y el fondo ocupa entre el 0,8 \% y el 17,9 \% de los vóxeles, por lo que se normalizó cada volumen con sus propios percentiles; (c) todos los pacientes tienen sacroileítis, de modo que la muestra no incluye articulaciones sanas; y (d) los archivos no contienen información que identifique a los pacientes. No se descartó ningún volumen ni corte.
+
+\subsection{Preprocesamiento}
+
+Cada volumen se reconstruyó como un arreglo (cortes, alto, ancho), se recortó a los percentiles 0,5 y 99,5 de su propia distribución de intensidades y se escaló a [0, 1]. También se exportó a NIfTI (formato estándar de imágenes médicas volumétricas) para revisarlo en visores y se generaron hojas de revisión con recortes ampliados de cada articulación y rejilla de coordenadas, que se usaron para ubicar las cajas y revisar las máscaras.
+
+\subsection{Anotación asistida y protocolo de corrección}
+
+\textit{Criterio de anotación.} Se segmentó la \textit{región periarticular} de cada ASI: la línea articular y el hueso subcondral adyacente del sacro y del ilion, en los cortes donde la interfaz sacro-ilíaca es identificable. Se excluyeron partes blandas, vasos y vísceras, y las dos articulaciones se rotularon por separado.
+
+\textit{Máscaras iniciales.} Para cada articulación se dibujaron cajas en cuatro cortes clave (72 cajas en total) y se interpolaron linealmente en los cortes intermedios (103 cortes con indicación). Las mismas cajas se dieron a SAM y a MedSAM en su versión ViT-B (codificador \textit{Vision Transformer} base), sin reentrenarlos, mediante la biblioteca \textit{Transformers} \cite{r19}, umbralizando la probabilidad en 0,5. Se verificó que el preprocesamiento coincidiera con el original de MedSAM: una de las versiones publicadas del modelo usa la normalización de ImageNet (el gran conjunto de imágenes naturales con que se preentrenan muchas redes) y pesos distintos, por lo que se usó la versión que reproduce el checkpoint oficial (escalado a [0, 1] e interpolación bicúbica). Para comparar tipos de indicación, en los mismos cortes se segmentó además con un solo clic, ubicado en el centro de la caja o en el punto de la referencia más alejado de su borde (clic «ideal», una cota optimista); con un clic se evaluaron los dos modos de salida del decodificador (máscara única o la de mayor IoU predicho entre tres candidatas) y se reporta el más favorable para cada modelo.
+
+\textit{Corrección.} Sobre las máscaras de MedSAM se aplicó primero un postprocesado automático (componente conexa más grande por corte y articulación, relleno de agujeros y eliminación de restos menores a 30 píxeles). Después se revisó cada corte y se corrigieron los casos que no cumplían el criterio con tres operaciones: repetir la indicación con una caja ajustada a la línea articular, borrar dentro de un polígono o vaciar el corte cuando la interfaz no era identificable. Cada operación quedó registrada en un archivo JSON que, aplicado a las máscaras iniciales, reproduce exactamente la referencia. Esto permite medir el esfuerzo (operaciones, cortes corregidos y vóxeles añadidos o eliminados) y el acuerdo de las máscaras iniciales con la referencia mediante el coeficiente de Dice (solapamiento, de 0 a 1) y la distancia de Hausdorff al percentil 95 (HD95, error de borde). La revisión visual y las correcciones se hicieron con apoyo de un asistente de inteligencia artificial (IA), sin validación de un radiólogo, por lo que la referencia debe entenderse como un \textit{estándar de plata}.
+
+\subsection{Modelo de segmentación}
+
+Se usó una U-Net (Fig. 3a) con codificador ResNet18 (red residual de 18 capas) \cite{r5} preentrenado en ImageNet, implementada con \textit{segmentation\_models\_pytorch} \cite{r6} y decodificador ligero (canales 128-64-32-16-16, 12,5 M parámetros). La variante \textit{2.5D} recibe los cortes z−1, z y z+1 como canales, lo que aporta contexto entre cortes sin el costo de una red 3D; la variante \textit{2D} recibe el corte z replicado en los tres canales, de modo que ambas difieren solo en el contexto. Por restricciones de cómputo (solo procesador central, CPU, sin unidad gráfica, GPU), las imágenes se redujeron a 256 × 256 y las predicciones se reescalaron a 400 × 400 para la evaluación. La función de pérdida combina entropía cruzada binaria y Dice suave \cite{r14} con pesos iguales: la primera estabiliza el inicio del entrenamiento y la segunda compensa el desbalance, ya que la articulación ocupa cerca del 1-2 \% de cada corte. El aumento de datos \cite{r3} incluyó volteo horizontal, transformaciones afines (±10°, escala 0,9-1,1, traslación ±5 \%), cambios de brillo, contraste y gamma, y ruido gaussiano. La Tabla II resume la configuración de entrenamiento.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{img/figuras/fig3.png}
+\caption{(a) U-Net 2.5D: tres cortes adyacentes forman los tres canales de entrada y la red predice la máscara del corte central. (b) Arquitectura de despliegue de la aplicación.}
+\label{fig:3}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{Configuración de entrenamiento.}
+\label{tab:II}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{l>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Parámetro} & \textbf{Valor} \\ \midrule
+Optimizador & AdamW, tasa 5·10\textsuperscript{$-$4}, decaimiento 10\textsuperscript{$-$4}, lote 8 \\
+Planificador & ReduceLROnPlateau sobre Dice de validación (factor 0,5, paciencia 4) \\
+Épocas / parada temprana & máx. 30; paciencia 8 sobre Dice de validación \\
+Postprocesado & umbral 0,5 y conservación de las 2 componentes 3D mayores (≥ 200 vóxeles) \\
+Modelo desplegado & ensamble (promedio de probabilidades) de los 3 modelos de la validación cruzada \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La paciencia de 8 épocas equivale al doble de la paciencia del planificador, de modo que el modelo tiene al menos una reducción de la tasa de aprendizaje antes de detenerse; se eligió así porque el Dice de validación se calcula sobre un solo paciente y fluctúa entre épocas. De hecho, durante el entrenamiento se observaron caídas bruscas y transitorias del Dice de validación (Fig. 6), por lo que en lugar de reentrenar un modelo final a ciegas con los nueve pacientes se desplegó el ensamble de los tres modelos de la validación cruzada, cada uno seleccionado por parada temprana, como hace nnU-Net \cite{r7}.
+
+\textit{Ajuste de hiperparámetros.} Con nueve pacientes no es posible reservar datos para buscar hiperparámetros sin sesgar la estimación del desempeño, de modo que no se hizo una búsqueda sistemática: el optimizador, la tasa de aprendizaje, el tamaño de lote y el aumento de datos se fijaron de antemano con valores habituales para una U-Net con codificador preentrenado y se mantuvieron iguales en todas las particiones y variantes. El número de épocas lo decidió la parada temprana en el paciente de validación de cada partición. Las decisiones de diseño sí se evaluaron de forma experimental y en las mismas particiones: el contexto entre cortes (2D frente a 2.5D) y el preentrenamiento (ablación). El umbral de decisión (0,5) y el postprocesado se fijaron antes de ver los resultados de prueba; la sensibilidad al umbral se reporta en la sección IV-B solo como análisis.
+
+\subsection{Validación y métricas}
+
+Se usó validación cruzada de tres particiones a nivel de paciente: en cada partición, tres pacientes se reservaron para prueba y, de los seis restantes, uno se usó para validación (parada temprana) y cinco para entrenamiento. Así, ningún corte de un paciente aparece a la vez en entrenamiento y prueba, y cada paciente se evalúa una vez con un modelo que no lo vio. Las particiones fueron idénticas para las variantes 2D y 2.5D, lo que permite una comparación pareada. Las métricas se calcularon por volumen a la resolución original \cite{r18}: Dice (métrica principal), intersección sobre la unión (IoU), sensibilidad, precisión y HD95 en píxeles (promedio de los cortes con ambas máscaras), además del Dice por articulación y la exactitud para decidir qué cortes contienen la articulación. Se reportan la media y la desviación estándar (DE) entre pacientes, un intervalo de confianza (IC) del 95 \% por \textit{bootstrap} sobre pacientes y la media por partición; las diferencias entre variantes se contrastaron con la prueba de rangos con signo de Wilcoxon, con carácter exploratorio dado n = 9. Como ablación, se repitió la validación cruzada de la U-Net 2.5D sin el preentrenamiento en ImageNet, con las mismas particiones y el mismo presupuesto de épocas. Además, se analizó la calibración de las probabilidades de la red (diagrama de fiabilidad con diez tramos y error de calibración esperado, ECE) y, de forma exploratoria, el aumento en la inferencia (TTA, \textit{test-time augmentation}) con volteo horizontal.
+
+La Tabla III resume las principales decisiones de diseño y la característica del problema o de los datos que las justifica.
+
+\begin{table*}[!t]
+\caption{Decisiones de diseño y su justificación.}
+\label{tab:III}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Decisión} & \textbf{Característica del problema o de los datos que la justifica} \\ \midrule
+Normalizar cada volumen con sus propios percentiles & Intensidades no calibradas y muy distintas entre volúmenes (máximos de 557 a 2891) \\
+Anotar con cajas en cortes clave e interpolarlas & MedSAM se ajustó con cajas; pocas interacciones por volumen (las cajas superaron a un clic, sección IV-A) \\
+Registrar las correcciones como operaciones & Referencia reproducible y esfuerzo de anotación medible \\
+Entrada 2.5D (cortes z−1, z, z+1) & Contexto entre cortes sin el costo de una red 3D, inviable con nueve volúmenes y solo CPU \\
+Codificador ResNet18 preentrenado y decodificador ligero & Solo cinco pacientes de entrenamiento por partición; la ablación confirma el aporte (sección IV-B) \\
+Pérdida BCE + Dice & Fuerte desbalance: la articulación ocupa el 1-2 \% de cada corte \\
+Imágenes de 256 × 256 & Entrenamiento e inferencia en CPU en tiempos razonables \\
+Validación cruzada por paciente (3 particiones) & Los cortes de un volumen están correlacionados; con n = 9 cada paciente debe usarse para prueba \\
+Desplegar el ensamble de la validación cruzada & El Dice de validación es inestable entre épocas; evita entrenar un modelo final sin validación \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Herramientas}
+
+Python 3.13, PyTorch 2.15 \cite{r15}, Transformers 5.23, segmentation\_models\_pytorch 0.6, Albumentations 2.0, NumPy, SciPy, nibabel, matplotlib, FastAPI \cite{rfastapi}, Next.js \cite{rnextjs} y Docker. Todo se ejecutó en un portátil con CPU Intel Core Ultra 5 125H y 23 GB de RAM, sin GPU: MedSAM tardó entre 7 y 16 s por corte y cada época de entrenamiento entre 30 y 60 s. La reproducibilidad se apoya en un script numerado por etapa (Anexo B), semillas fijas, versiones de las bibliotecas fijadas, verificación de los datos con SHA-256 y pruebas automáticas de la API (pytest).
+
+\subsection{Despliegue}
+
+El ensamble se integró en una aplicación web de arquitectura separada (Fig. 3b): una API en Python (FastAPI) que carga las tres U-Net una sola vez al iniciar y una interfaz web (Next.js) que la consume. El usuario carga un estudio, que puede ser DICOM (todos sus archivos o un .zip, incluido el formato JPEG sin pérdida de los equipos clínicos), NIfTI, un .raw del conjunto o una imagen de un corte, o elige uno de tres casos de prueba. Cuando el archivo trae su orientación, la API lleva el volumen a la orientación de entrenamiento, de modo que un NIfTI guardado con distintos conversores da el mismo resultado; si un estudio DICOM trae varias series, elige la coronal con secuencia de inversión-recuperación con tau corto (STIR) y avisa si la serie analizada no lo es. Después normaliza el volumen, arma las entradas 2.5D, promedia las probabilidades de las tres U-Net, aplica el postprocesado y asigna cada componente a la articulación izquierda o derecha de la pantalla según su centroide. Los casos de prueba se analizan solo con la red del ensamble que no los vio al entrenar, para no mostrar un resultado más favorable que el real. El visor, en español y con lenguaje clínico, muestra cada corte con la región delimitada, con un mapa de certeza relativa o sin marcas; un gráfico con el tamaño de la región en cada corte, que sirve también para recorrer el estudio; y un panel con los cortes en que se encontró la articulación, su tamaño (en cm\textsuperscript{3} cuando el archivo trae el espaciado, o en vóxeles) y los cortes que conviene revisar con más cuidado. Permite descargar la región en NIfTI y el corte en imagen. Los archivos no admitidos o dañados producen un mensaje claro en lugar de un error, comportamiento cubierto por pruebas automáticas de la API. Los pesos se guardan en media precisión (unos 25 MB por modelo) y el análisis de un estudio de unos 20 cortes tarda entre 2 y 6 s en CPU según el equipo, por lo que el sistema funciona en un computador personal sin GPU: se levanta con un solo comando (docker compose up) y se usa desde el navegador. El repositorio incluye además flujos de GitHub Actions para probar cada cambio y publicar la API en Google Cloud Run y la web en Vercel, que aún no se han ejecutado. La interfaz advierte que se trata de una herramienta académica y no de un dispositivo médico.
+
+\section{Resultados}
+
+\subsection{Anotación asistida}
+
+MedSAM produjo bandas coherentes a lo largo de la articulación en la mayoría de los cortes y un acuerdo con la referencia mucho mayor que SAM (Tabla IV). Con 72 cajas se obtuvieron máscaras para 103 cortes; tras la revisión, 99 cortes quedaron con articulación en la referencia. Se registraron 29 operaciones manuales en 24 cortes (24 \%) de 4 pacientes (P3, P5, P7, P9); los demás no requirieron corrección manual. Las correcciones añadieron 3.884 vóxeles y eliminaron 70.912 respecto de la salida postprocesada, es decir, la mayor parte del trabajo consistió en recortar regiones sobrantes. Los errores siguieron tres patrones: (i) cuando la articulación presentaba edema extenso, MedSAM rellenaba casi toda la caja e incluía hueso alejado de la línea articular (pacientes 3 y 7); (ii) la máscara invadía estructuras vecinas, como un vaso ilíaco que cruza la articulación en cortes anteriores (paciente 5) o tejido blando en el extremo superior (paciente 9); y (iii) en los cortes más posteriores del paciente 5 la interfaz no era identificable y esos cortes se excluyeron. SAM, con las mismas cajas, produjo máscaras más delgadas y fragmentadas que se adherían a lesiones brillantes o al ala ilíaca (Fig. 4).
+
+\begin{table*}[!t]
+\caption{Acuerdo de las máscaras iniciales con la referencia corregida (media ± DE de 9 volúmenes). Las mismas cajas se usaron para ambos modelos.}
+\label{tab:IV}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
+\textbf{Máscara} & \textbf{Dice} & \textbf{IoU} & \textbf{Sensibilidad} & \textbf{Precisión} & \textbf{HD95 (px)} \\ \midrule
+SAM inicial & 0,741 ± 0,090 & 0,596 ± 0,108 & 0,718 ± 0,089 & 0,774 ± 0,119 & 15,1 ± 3,8 \\
+SAM + postproceso & 0,741 ± 0,090 & 0,596 ± 0,107 & 0,715 ± 0,090 & 0,776 ± 0,118 & 15,5 ± 3,3 \\
+MedSAM inicial & 0,938 ± 0,080 & 0,892 ± 0,135 & 0,992 ± 0,014 & 0,897 ± 0,130 & 6,3 ± 6,0 \\
+MedSAM + postproceso & 0,943 ± 0,082 & 0,902 ± 0,140 & 0,992 ± 0,016 & 0,907 ± 0,134 & 4,0 ± 5,9 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table}[!t]
+\caption{Dice por tipo de indicación en los mismos 198 pares articulación-corte (media ± DE entre pacientes). Para los clics se muestra el modo de salida más favorable de cada modelo.}
+\label{tab:V}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
+\textbf{Modelo} & \textbf{Caja} & \textbf{Un clic en el centro de la caja} & \textbf{Un clic ideal} \\ \midrule
+SAM & 0,753 ± 0,070 & 0,680 ± 0,082 & 0,690 ± 0,069 \\
+MedSAM & 0,957 ± 0,061 & 0,159 ± 0,047 & 0,198 ± 0,034 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Las cajas superaron a un clic en ambos modelos (Tabla V). Con SAM, un clic en el centro de la caja bajó el Dice de 0,753 a 0,680, e incluso el clic ideal se quedó en 0,690; con MedSAM la caída fue mucho mayor (0,957 con caja frente a 0,159 y 0,198 con un clic), es decir, MedSAM solo funcionó bien guiado por cajas. Esto concuerda con lo reportado para SAM por Mazurowski et al. \cite{r13} y justifica el uso de cajas en el flujo de anotación. La comparación dentro de MedSAM está sesgada a favor de la caja, porque la referencia se construyó a partir de esas máscaras, aunque ese sesgo no explica que con un clic MedSAM quede muy por debajo de SAM.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{img/figuras/fig4.png}
+\caption{Máscaras iniciales de SAM (naranja) y MedSAM (azul) con la misma caja (línea discontinua) y referencia corregida (aqua). Arriba (P3), MedSAM rellena la caja izquierda e incluye hueso sacro alejado de la línea articular, y la referencia se obtuvo con una caja ajustada; abajo (P6), la máscara inicial de MedSAM ya cumple el criterio.}
+\label{fig:4}
+\end{figure}
+
+\subsection{Segmentación automática con U-Net}
+
+La Tabla VI resume el desempeño en prueba. La U-Net 2.5D con postproceso obtuvo un Dice medio de 0,644 ± 0,037 (IC 95 \%: 0,621 a 0,667) y la 2D de 0,640 ± 0,070 (IC 95 \%: 0,599 a 0,683). La 2.5D fue mejor en 6 de 9 pacientes (Fig. 5), con una diferencia media de 0,004 (IC 95 \%: −0,037 a 0,033; Wilcoxon W = 16,0, p = 0,496). Por partición, el Dice medio de la 2.5D fue 0,639, 0,667, 0,624, lo que da una idea de la variabilidad entre particiones. El postproceso cambió el Dice medio de 0,642 a 0,644. El Dice por articulación fue 0,614 ± 0,071 (izquierda) y 0,674 ± 0,076 (derecha). La sensibilidad (0,722) superó a la precisión (0,596): a nivel de corte, la red detectó la articulación en casi todos los cortes de la referencia (sensibilidad 0,981), pero también la marcó en cortes que la referencia excluye (especificidad 0,692 ± 0,180), sobre todo en los extremos anterior y posterior, donde el criterio de anotación es más ambiguo. Por posición dentro de la articulación, el Dice medio por corte fue 0,624 en el tercio anterior, 0,732 en el medio y 0,644 en el posterior, es decir, el peor desempeño se dio en el tercio anterior; en los 82 cortes sin articulación la red predijo en total 96.233 vóxeles.
+
+Sin el preentrenamiento en ImageNet, la U-Net 2.5D bajó a un Dice de 0,498 ± 0,115: la versión preentrenada fue mejor en 8 de 9 pacientes (diferencia media 0,145, IC 95 \%: 0,074 a 0,209; Wilcoxon p = 0,012), lo que respalda el uso de transferencia de aprendizaje con tan pocos pacientes. Como análisis de sensibilidad (no usado para elegir el umbral), al variar el umbral de decisión entre 0,3 y 0,7 el Dice medio osciló entre 0,617 y 0,645, de modo que el resultado no depende críticamente de ese parámetro. \textit{Calibración.} Las probabilidades de la red están sobreestimadas: entre los vóxeles a los que asignó una probabilidad de 0,8 a 0,9, solo el 45 \% pertenecía a la referencia, y por encima de 0,9, el 71 \% (ECE de 0,055 sobre todos los vóxeles y de 0,127 al excluir el fondo evidente, con probabilidad menor que 0,05). \textit{Aumento en la inferencia.} En los nueve pacientes, cada uno con el modelo que no lo vio, promediar la predicción con la de la imagen volteada cambió el Dice en 0,007 de media: mejoró en 7 de 9 (el mayor aumento, 0,038, en P3) y empeoró en el resto (hasta −0,029 en P7). El IC 95 \% del cambio va de −0,005 a 0,018 (Wilcoxon p = 0,250), de modo que no hay evidencia de que el TTA mejore el resultado; como además duplica el tiempo de inferencia, no se incorporó a los resultados reportados ni a la aplicación.
+
+\begin{table*}[!t]
+\caption{Desempeño en prueba (validación cruzada de 3 particiones por paciente; media ± DE de 9 pacientes, cada uno evaluado con el modelo que no lo vio).}
+\label{tab:VI}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
+\textbf{Modelo} & \textbf{Dice} & \textbf{IoU} & \textbf{Sensibilidad} & \textbf{Precisión} & \textbf{HD95 (px)} \\ \midrule
+U-Net 2D sin postproceso & 0,640 ± 0,069 & 0,474 ± 0,077 & 0,741 ± 0,116 & 0,578 ± 0,102 & 22,1 ± 10,2 \\
+U-Net 2D con postproceso & 0,640 ± 0,070 & 0,474 ± 0,077 & 0,740 ± 0,117 & 0,578 ± 0,102 & 23,6 ± 14,5 \\
+U-Net 2.5D sin postproceso & 0,642 ± 0,036 & 0,473 ± 0,040 & 0,722 ± 0,103 & 0,591 ± 0,075 & 30,8 ± 12,1 \\
+U-Net 2.5D con postproceso & 0,644 ± 0,037 & 0,476 ± 0,041 & 0,722 ± 0,103 & 0,596 ± 0,083 & 30,8 ± 12,1 \\
+U-Net 2.5D sin preentrenar, con postproceso (ablación) & 0,498 ± 0,115 & 0,339 ± 0,110 & 0,579 ± 0,228 & 0,494 ± 0,117 & 65,2 ± 53,4 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textit{Análisis de errores.} La Tabla VII desglosa el error según la posición del corte y la Fig. 7 muestra los pacientes con mejor, mediano y peor Dice. Se distinguen tres patrones. (i) \textit{Cortes de más}: la red marca la articulación en cortes anteriores y posteriores que la referencia excluye; es el error dominante en P8 (sensibilidad 0,921, precisión 0,496 y especificidad por corte 0,429). (ii) \textit{Borde distinto}: en los cortes centrales la predicción se ubica sobre la articulación, pero no coincide exactamente con el borde de la referencia (Fig. 7), y en una estructura tan delgada esa diferencia basta para reducir el Dice. (iii) \textit{Anatomía alterada}: el peor caso (P3, Dice 0,592) presenta edema extenso y fue también uno de los que más correcciones manuales necesitó en la anotación (10 operaciones). Los resultados por paciente están en el Anexo A.
+
+\begin{table}[!t]
+\caption{Dice por corte de la U-Net 2.5D según la posición dentro de la articulación. En los 82 cortes sin articulación en la referencia, la red predijo en total 96.233 vóxeles.}
+\label{tab:VII}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
+\textbf{Posición del corte} & \textbf{Cortes} & \textbf{Dice medio} & \textbf{Dice mediana} \\ \midrule
+Tercio anterior & 35 & 0,624 & 0,673 \\
+Tercio medio & 29 & 0,732 & 0,760 \\
+Tercio posterior & 35 & 0,644 & 0,710 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{img/figuras/fig5.png}
+\caption{Dice en prueba por paciente para la U-Net 2D (amarillo) y 2.5D (violeta); las líneas unen los resultados del mismo paciente.}
+\label{fig:5}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{img/figuras/fig6.png}
+\caption{Curvas de entrenamiento por partición: pérdida de entrenamiento y Dice de validación (el punto marca la época elegida por parada temprana).}
+\label{fig:6}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{img/figuras/fig7.png}
+\caption{Predicciones de la U-Net 2.5D (violeta) frente a la referencia (aqua) en los pacientes con mejor, mediano y peor Dice, en el corte con mayor área de referencia.}
+\label{fig:7}
+\end{figure*}
+
+\subsection{Aplicación desplegada}
+
+La Fig. 8 muestra la aplicación, que analiza un estudio de unos 20 cortes en entre 2 y 6 s en CPU y se ejecuta localmente con Docker Compose. Como prueba exploratoria de uso se cargó un estudio DICOM de un paciente de la FSFB, sin segmentación de referencia: de las siete series del estudio, la API eligió sola la coronal con secuencia de inversión-recuperación con tau corto (STIR) y delimitó la articulación de ambos lados en 14 de 25 cortes, con regiones de 29,0 y 23,0 cm\textsuperscript{3}. Sin referencia no se calculó ninguna métrica, de modo que esta prueba solo muestra que el flujo funciona con un estudio real de otro equipo y no valida el desempeño. El código completo, con la API, el visor, los modelos y las instrucciones para reproducir cada etapa, está en \url{https://github.com/bycristianoc/DL-segmentacion-asi-rm}.
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/figuras/fig8a.png}\\[2pt]
+{\small (a)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/figuras/fig8b.png}\\[2pt]
+{\small (b)}
+\end{minipage}
+\caption{Aplicación web. (a) Pantalla de inicio, con la carga de un estudio y los casos de prueba. (b) Visor de cortes con la articulación delimitada (azul: lado izquierdo, naranja: lado derecho de la pantalla), el panel de hallazgos y el tamaño de la región en cada corte.}
+\label{fig:8}
+\end{figure*}
+
+\subsection{Cumplimiento de objetivos}
+
+La Tabla VIII contrasta los objetivos específicos planteados en la propuesta (Etapa 1) con los indicadores obtenidos.
+
+\begin{table*}[!t]
+\caption{Cumplimiento de los objetivos específicos.}
+\label{tab:VIII}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
+\textbf{Objetivo} & \textbf{Indicador} & \textbf{Resultado} & \textbf{Estado} \\ \midrule
+(i) Preparar los volúmenes & Volúmenes leídos y verificados & 9 de 9 (181 cortes); integridad verificada con SHA-256 & Cumplido \\
+(ii) Máscaras iniciales; cajas frente a puntos & Dice inicial frente a la referencia & Con caja: MedSAM 0,938, SAM 0,741; con un clic central: MedSAM 0,159, SAM 0,680 & Cumplido \\
+(iii) Corregir y cuantificar la corrección; negocio (b) & Cortes corregidos; interacciones del anotador & 24 \% de los cortes; 101 interacciones (72 cajas y 29 correcciones) frente a 198 contornos manuales & Cumplido \\
+(iv) U-Net 2D y 2.5D con validación por paciente & Pacientes compartidos entre entrenamiento y prueba & Ninguno (3 particiones por paciente) & Cumplido \\
+(v) Evaluar el desempeño y su variabilidad & Dice ± DE, IC 95 \% y Dice por partición & U-Net 2.5D: 0,644 ± 0,037 (IC 95 \%: 0,621 a 0,667); por partición 0,639, 0,667, 0,624 & Cumplido \\
+(vi) Pipeline reproducible y despliegue; negocio (e) & Scripts ejecutables; aplicación para usuario final & Scripts numerados y notebook ejecutados de principio a fin; API (FastAPI) y visor web (Next.js) que se levantan con Docker Compose & Cumplido \\
+(vii) Validación externa FSFB (opcional) & Métricas en una cohorte independiente & No se contó con la cohorte de la FSFB con segmentaciones de referencia; solo una prueba exploratoria con un estudio, sin métricas & Exploratorio \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Discusión}
+
+\textit{Interpretación de los resultados.} MedSAM guiado por cajas funcionó bien porque esa es la forma de indicación con la que se ajustó; con un clic, que no formó parte de su ajuste, su salida se degrada por completo, mientras que SAM, entrenado con ambos tipos de indicación, cae poco. La U-Net alcanzó un Dice moderado (0,644) por tres razones que se refuerzan. Primera, la estructura es delgada y ocupa el 1-2 \% del corte, de modo que un desplazamiento de uno o dos píxeles en el borde cambia una fracción apreciable del solapamiento. Segunda, la referencia es un estándar de plata cuyo ancho de banda varía entre pacientes, y ese ruido de anotación pone un techo al acuerdo que cualquier modelo puede alcanzar. Tercera, el error no se reparte de manera uniforme: la sensibilidad (0,722) supera a la precisión (0,596) y la especificidad por corte es 0,692, es decir, la red encuentra la articulación pero la prolonga a cortes que el criterio de anotación excluye, y el Dice es menor en los tercios anterior y posterior (Tabla VII). El resultado describe, por tanto, un modelo que localiza bien la articulación y falla sobre todo al decidir dónde empieza y dónde termina. Las variantes 2D y 2.5D obtuvieron un desempeño similar (2.5D mejor en 6 de 9 pacientes; diferencia media 0,004; p = 0,496), por lo que con nueve pacientes no puede afirmarse que el contexto entre cortes aporte una mejora. La 2.5D fue más estable entre pacientes (DE 0,037 frente a 0,070), mientras que la 2D obtuvo una HD95 menor (23,6 frente a 30,8 píxeles). Una explicación plausible es que, con 18 a 24 cortes por volumen, los cortes vecinos difieren bastante entre sí y aportan poco contexto adicional. En cambio, el preentrenamiento fue determinante (+0,145 de Dice): cinco pacientes no bastan para aprender desde cero los rasgos visuales básicos que el codificador ya trae de ImageNet.
+
+\textit{Aportes.} El trabajo deja cuatro aportes: (1) un protocolo de anotación asistida en el que cada corrección queda registrada como una operación, lo que hace la referencia reproducible y auditable y permite medir el esfuerzo (ocho cajas por volumen y correcciones en el 24 \% de los cortes), algo que rara vez se reporta; (2) evidencia cuantitativa, en una anatomía no evaluada antes, de que MedSAM supera a SAM cuando se guía con cajas y de que ambos empeoran con un clic; (3) una red compacta que segmenta sin indicaciones y funciona en CPU pese a entrenarse con cinco pacientes por partición; y (4) recursos abiertos: el código, el registro de correcciones, las máscaras de referencia de los nueve volúmenes, que el conjunto original no incluye, y una aplicación para el usuario final.
+
+\textit{Limitaciones y validez.} \textit{Datos y sesgos.} Nueve volúmenes de un solo protocolo, todos con sacroileítis y sin datos demográficos, no representan la variabilidad clínica; la falta de espaciado de vóxel impide reportar volúmenes en mm³ y la reducción a 256 × 256 suaviza los bordes. \textit{Validez interna.} La referencia no fue validada por un radiólogo y proviene de MedSAM corregido con apoyo de un asistente de IA; la U-Net aprende, por tanto, a reproducir ese estándar de plata y hereda sus sesgos, como el ancho variable de la banda. Por la misma razón, la comparación de SAM frente a MedSAM favorece a MedSAM. La parada temprana se decidió con un solo paciente de validación por partición, lo que hace ruidosa la selección del modelo, y con n = 9 los intervalos de confianza son amplios y las pruebas estadísticas solo exploratorias. \textit{Validez externa y generalización.} No se evaluó en datos de otros equipos ni en articulaciones sanas, y el ensamble desplegado ha visto a los nueve pacientes, de modo que no existe una estimación independiente de su desempeño; por eso la aplicación analiza sus casos de prueba solo con la red que no los vio. El Dice obtenido (0,644) es inferior al de Li et al. \cite{r10} (0,82 a 0,85), aunque las tareas no son comparables: ese trabajo segmentó otra estructura con un conjunto mucho mayor, de dos centros y con anotación radiológica. Los resultados deben leerse como una prueba de concepto y no como evidencia clínica.
+
+\textit{Aplicaciones.} La región segmentada puede servir como región de interés para cuantificar edema óseo o apoyar esquemas de puntuación por cuadrantes, y como anotación inicial que un radiólogo corrige en lugar de dibujar desde cero, lo que aceleraría la anotación de la cohorte de la FSFB. El protocolo de anotación asistida es además trasladable a otras estructuras para las que no existen máscaras públicas.
+
+\textit{Consideraciones éticas e interpretabilidad.} Los datos son públicos, con licencia CC BY 4.0, y no contienen información que identifique a los pacientes. El principal riesgo ético es el uso fuera del contexto validado: un contorno automático puede generar una confianza indebida (sesgo de automatización), sobre todo porque el modelo no se ha probado en otros equipos, en articulaciones sanas ni en poblaciones distintas, y la composición demográfica del conjunto se desconoce. Por eso la aplicación se presenta como herramienta académica y no como dispositivo médico, aclara que delimita la anatomía y no indica sacroileítis, y avisa cuando la geometría del estudio difiere de la de entrenamiento; cualquier uso clínico exigiría validación con radiólogos y el trámite regulatorio correspondiente. En cuanto a la interpretabilidad, la salida es directamente inspeccionable (un contorno sobre la imagen) y se acompaña del mapa de certeza y de la marca de los cortes que conviene revisar con más cuidado, que señalan dónde duda el modelo; esa certeza está sobreestimada (sección IV-B), por lo que se presenta como una señal relativa dentro del estudio y no como una probabilidad de acierto. Por transparencia, el uso de IA en la anotación y en el desarrollo se declara al final del documento, y cada corrección de las máscaras puede auditarse en el registro.
+
+\textit{Lecciones aprendidas.} Hay que verificar el preprocesamiento de los modelos publicados por terceros antes de usarlos, porque dos versiones con el mismo nombre pueden comportarse distinto. El tamaño de la caja condiciona la salida de MedSAM: cuando la articulación es ambigua, el modelo tiende a rellenar la caja, y basta ajustarla para corregirlo. Con pocos pacientes, las particiones por paciente y los resultados por partición evitan conclusiones optimistas, y trabajar solo con CPU obliga a priorizar modelos ligeros y resoluciones moderadas.
+
+\section{Conclusiones y trabajo futuro}
+
+Se construyó un flujo completo y abierto para segmentar la región periarticular de la ASI en RM a partir de datos públicos sin máscaras. Respecto de los objetivos planteados: se prepararon y verificaron los nueve volúmenes (i); MedSAM, guiado con cajas, resultó un asistente de anotación útil (Dice inicial de 0,938 frente a 0,741 de SAM) y las cajas superaron a un clic (ii); la referencia se obtuvo con 101 interacciones frente a 198 contornos manuales, corrigiendo el 24 \% de los cortes (iii); con ella, una U-Net 2.5D compacta alcanzó un Dice de 0,644 en validación cruzada por paciente, sin indicaciones del usuario (con un desempeño similar al de la variante 2D pero más estable entre pacientes) (iv y v); y el modelo se integró en una aplicación (API y visor web) utilizable por un usuario final, dentro de un pipeline reproducible (vi). La validación externa con la FSFB (vii) no pudo realizarse con métricas: solo se hizo una prueba exploratoria con un estudio sin referencia (sección IV-C). El hallazgo central es doble: los modelos fundacionales reducen el costo de anotar, aunque no eliminan la revisión humana, y con esa referencia una red pequeña aprende a localizar la articulación, pero todavía no a delimitar con precisión sus extremos.
+
+Las líneas de trabajo futuro se desprenden de las limitaciones identificadas: (1) \textit{referencia sin validar}: que un radiólogo de la FSFB revise una muestra de las máscaras y medir el acuerdo entre observadores; (2) \textit{sin validación externa}: evaluar el modelo, sin reentrenarlo, en la cohorte de la FSFB con segmentaciones de referencia, para lo cual la aplicación ya lee DICOM y usa el espaciado real; (3) \textit{errores en los extremos de la articulación}: fijar un criterio explícito de inicio y fin y añadir una salida que decida qué cortes contienen la articulación; (4) \textit{muestra pequeña y selección ruidosa del modelo}: ampliar el conjunto con casos anotados con este mismo flujo, usar más de un paciente de validación y comparar con nnU-Net \cite{r7} y con resoluciones mayores en GPU; (5) \textit{esfuerzo de anotación}: ajustar MedSAM con las máscaras corregidas o propagar la indicación entre cortes con modelos como SAM 2 \cite{r16}; (6) \textit{confianza sobreestimada}: calibrar las probabilidades del modelo; y (7) \textit{alcance clínico}: añadir la detección de edema dentro de la región segmentada.
+
+\begin{thebibliography}{99}
+\bibitem{r2} K. K. Bressem, L. C. Adams, F. Proft \textit{et al.}, “Deep learning detects changes indicative of axial spondyloarthritis at MRI of sacroiliac joints,” \textit{Radiology}, vol. 305, no. 3, pp. 655–665, 2022, doi: 10.1148/radiol.212526.
+
+\bibitem{r3} A. Buslaev, V. I. Iglovikov, E. Khvedchenya, A. Parinov, M. Druzhinin y A. A. Kalinin, “Albumentations: Fast and flexible image augmentations,” \textit{Information}, vol. 11, no. 2, p. 125, 2020, doi: 10.3390/info11020125.
+
+\bibitem{r4} D. Gut, “Knee and sacroiliac joints MRI scans,” Mendeley Data, versión 1, 2022. [En línea]. Disponible: \url{https://doi.org/10.17632/425fcppvkn.1}
+
+\bibitem{r5} K. He, X. Zhang, S. Ren y J. Sun, “Deep residual learning for image recognition,” en \textit{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2016, pp. 770–778.
+
+\bibitem{r6} P. Iakubovskii, “Segmentation Models Pytorch,” GitHub, 2019. [En línea]. Disponible: \url{https://github.com/qubvel-org/segmentation_models.pytorch}
+
+\bibitem{r7} F. Isensee, P. F. Jaeger, S. A. A. Kohl, J. Petersen y K. H. Maier-Hein, “nnU-Net: A self-configuring method for deep learning-based biomedical image segmentation,” \textit{Nature Methods}, vol. 18, pp. 203–211, 2021, doi: 10.1038/s41592-020-01008-z.
+
+\bibitem{r8} A. Kirillov, E. Mintun, N. Ravi, H. Mao, C. Rolland, L. Gustafson \textit{et al.}, “Segment anything,” en \textit{Proc. IEEE/CVF Int. Conf. Computer Vision (ICCV)}, 2023, pp. 4015–4026, doi: 10.1109/ICCV51070.2023.00371.
+
+\bibitem{r9} R. G. W. Lambert, P. A. C. Bakker, D. van der Heijde \textit{et al.}, “Defining active sacroiliitis on MRI for classification of axial spondyloarthritis: Update by the ASAS MRI working group,” \textit{Annals of the Rheumatic Diseases}, vol. 75, no. 11, pp. 1958–1963, 2016, doi: 10.1136/annrheumdis-2015-208642.
+
+\bibitem{r10} X. Li, Y. Lin, Z. Xie, Z. Lu, L. Song, Q. Ye \textit{et al.}, “Automatic segmentation of fat metaplasia on sacroiliac joint MRI using deep learning,” \textit{Insights into Imaging}, vol. 15, p. 93, 2024, doi: 10.1186/s13244-024-01659-y.
+
+\bibitem{r11} J. Ma, Y. He, F. Li, L. Han, C. You y B. Wang, “Segment anything in medical images,” \textit{Nature Communications}, vol. 15, p. 654, 2024, doi: 10.1038/s41467-024-44824-z.
+
+\bibitem{r12} L. Maier-Hein, A. Reinke, P. Godau \textit{et al.}, “Metrics reloaded: Recommendations for image analysis validation,” \textit{Nature Methods}, vol. 21, pp. 195–212, 2024, doi: 10.1038/s41592-023-02151-z.
+
+\bibitem{r13} M. A. Mazurowski, H. Dong, H. Gu, J. Yang, N. Konz y Y. Zhang, “Segment anything model for medical image analysis: An experimental study,” \textit{Medical Image Analysis}, vol. 89, p. 102918, 2023, doi: 10.1016/j.media.2023.102918.
+
+\bibitem{r14} F. Milletari, N. Navab y S.-A. Ahmadi, “V-Net: Fully convolutional neural networks for volumetric medical image segmentation,” en \textit{Proc. 4th Int. Conf. 3D Vision (3DV)}, 2016, pp. 565–571, doi: 10.1109/3DV.2016.79.
+
+\bibitem{r15} A. Paszke, S. Gross, F. Massa \textit{et al.}, “PyTorch: An imperative style, high-performance deep learning library,” en \textit{Advances in Neural Information Processing Systems 32}, 2019, pp. 8024–8035.
+
+\bibitem{rfastapi} S. Ramírez, “FastAPI,” GitHub, 2018. [En línea]. Disponible: \url{https://github.com/fastapi/fastapi}
+
+\bibitem{r16} N. Ravi, V. Gabeur, Y.-T. Hu, R. Hu, C. Ryali, T. Ma \textit{et al.}, “SAM 2: Segment anything in images and videos,” \textit{arXiv:2408.00714}, 2024.
+
+\bibitem{r17} O. Ronneberger, P. Fischer y T. Brox, “U-Net: Convolutional networks for biomedical image segmentation,” en \textit{Medical Image Computing and Computer-Assisted Intervention (MICCAI)}, Springer, 2015, pp. 234–241, doi: 10.1007/978-3-319-24574-4\_28.
+
+\bibitem{r18} A. A. Taha y A. Hanbury, “Metrics for evaluating 3D medical image segmentation: Analysis, selection, and tool,” \textit{BMC Medical Imaging}, vol. 15, p. 29, 2015, doi: 10.1186/s12880-015-0068-x.
+
+\bibitem{rnextjs} Vercel, “Next.js,” 2016. [En línea]. Disponible: \url{https://nextjs.org}
+
+\bibitem{r19} T. Wolf, L. Debut, V. Sanh \textit{et al.}, “Transformers: State-of-the-art natural language processing,” en \textit{Proc. 2020 Conf. Empirical Methods in Natural Language Processing: System Demonstrations}, 2020, pp. 38–45, doi: 10.18653/v1/2020.emnlp-demos.6.
+
+\bibitem{r20} S. S. Zhao, B. Pittam, N. L. Harrison, A. E. Ahmed, N. J. Goodson y D. M. Hughes, “Systematic review and meta-analysis of diagnostic delay in axial spondyloarthritis,” \textit{Rheumatology}, vol. 60, no. 4, pp. 1620–1628, 2021, doi: 10.1093/rheumatology/keaa807.
+
+\end{thebibliography}
+
+\section*{Declaración de uso de inteligencia artificial generativa}
+
+Los autores usaron un asistente de IA generativa (Claude, de Anthropic) como apoyo en tres tareas: (a) la programación del pipeline, de las pruebas automáticas y de la aplicación; (b) la inspección visual de las máscaras iniciales y la propuesta de correcciones, que quedaron registradas en un archivo reproducible (sección III-C); y (c) la redacción, la revisión de estilo y el formato de este documento y de la presentación. Las cifras del artículo se toman directamente de las tablas de resultados que produce el pipeline. No se usó IA generativa para producir datos ni resultados experimentales; las máscaras iniciales de SAM y MedSAM son el objeto de estudio y se describen como tal. Los autores revisaron el código, los resultados y el texto, y asumen la responsabilidad del contenido.
+
+\section*{Anexo A. Resultados por paciente}
+
+\begin{table*}[!t]
+\caption{Anotación y desempeño en prueba por paciente (con postproceso).}
+\label{tab:IX}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
+\textbf{Paciente} & \textbf{Partición de prueba} & \textbf{Cortes} & \textbf{Cortes con ASI (referencia)} & \textbf{Correcciones manuales} & \textbf{Dice 2D} & \textbf{Dice 2.5D} & \textbf{Sensibilidad 2.5D} & \textbf{Precisión 2.5D} & \textbf{HD95 2.5D (px)} & \textbf{Especificidad por corte 2.5D} \\ \midrule
+P1 & 2 & 18 & 11 & 0 & 0,666 & 0,703 & 0,754 & 0,659 & 50,7 & 0,857 \\
+P2 & 1 & 24 & 12 & 0 & 0,711 & 0,677 & 0,611 & 0,759 & 45,5 & 0,917 \\
+P3 & 1 & 18 & 11 & 10 & 0,530 & 0,592 & 0,594 & 0,591 & 34,3 & 0,714 \\
+P4 & 1 & 20 & 11 & 0 & 0,619 & 0,648 & 0,650 & 0,645 & 22,9 & 0,778 \\
+P5 & 2 & 23 & 9 & 10 & 0,624 & 0,619 & 0,795 & 0,507 & 15,4 & 0,571 \\
+P6 & 2 & 20 & 11 & 0 & 0,655 & 0,679 & 0,782 & 0,601 & 35,6 & 0,889 \\
+P7 & 3 & 18 & 11 & 6 & 0,574 & 0,602 & 0,696 & 0,530 & 24,4 & 0,571 \\
+P8 & 3 & 18 & 11 & 0 & 0,617 & 0,645 & 0,921 & 0,496 & 17,3 & 0,429 \\
+P9 & 3 & 22 & 12 & 3 & 0,765 & 0,627 & 0,692 & 0,572 & 31,0 & 0,500 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section*{Anexo B. Reproducibilidad}
+
+El repositorio (\url{https://github.com/bycristianoc/DL-segmentacion-asi-rm}) se organiza en \texttt{api/} (FastAPI y modelo), \texttt{web/} (Next.js), \texttt{ml/} (pipeline de datos y entrenamiento) y \texttt{docs/}. La Tabla X indica qué produce cada paso del pipeline. El entorno de \texttt{ml/} se instala con \texttt{ml/requirements.txt} (versiones fijadas) y los datos se descargan del repositorio público original.
+
+\begin{table*}[!t]
+\caption{Scripts del pipeline.}
+\label{tab:X}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Etapa} & \textbf{Script} & \textbf{Resultado} \\ \midrule
+Datos & ml/scripts/01\_download\_data.py & Nueve volúmenes .raw verificados con SHA-256 \\
+Preprocesamiento & ml/scripts/02\_prepare\_volumes.py & Volúmenes normalizados, NIfTI y estadísticas \\
+Máscaras iniciales & ml/scripts/03\_generate\_initial\_masks.py & Máscaras de SAM y MedSAM a partir de las cajas \\
+Referencia & ml/scripts/04\_build\_reference\_masks.py & Máscaras corregidas y esfuerzo de anotación \\
+Cajas frente a clic & ml/scripts/04b\_prompt\_comparison.py & Comparación de tipos de indicación \\
+Entrenamiento & ml/scripts/05\_train\_cv.py & Validación cruzada por paciente (2D, 2.5D y ablación) \\
+Modelo de despliegue & ml/scripts/06\_train\_final.py & Ensamble de la validación cruzada en api/model \\
+Análisis & ml/scripts/07\_make\_figures.py y 07b\_extra\_analyses.py & Figuras, intervalos de confianza, pruebas estadísticas, calibración y TTA \\
+Aplicación & api/ y web/ (docker compose up) & API y visor web locales \\
+Pruebas & api/tests/ (pytest) & Entradas, DICOM, orientación y coherencia con el pipeline \\
+Cuaderno & ml/notebooks/Proyecto\_SIJ.ipynb & Recorrido completo del proyecto con sus resultados \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\end{document}

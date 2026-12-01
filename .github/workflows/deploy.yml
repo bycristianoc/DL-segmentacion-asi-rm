@@ -1,7 +1,7 @@
 name: Deploy
 
 # Solo main despliega. Los pasos de despliegue se omiten mientras no existan las variables
-# del repositorio (ver docs/DESPLIEGUE.md).
+# del repositorio.
 on:
   push:
     branches: [main]
