@@ -1,0 +1,36 @@
+# sistema
+.DS_Store
+
+# datos de pacientes: nunca versionar
+test-data/
+*.dcm
+*.dicom
+
+# secretos y entornos
+.env
+.env.*
+!.env.example
+gha-creds-*.json
+*-key.json
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# datos descargables (ml/scripts/01_download_data.py)
+ml/data/raw/**/*.raw
+ml/data/volumes/
+ml/data/nifti/
+ml/data/cache/
+ml/data/masks_*/*_prob.npz
+
+# artefactos de entrenamiento
+ml/results/cv/*/fold*/best.pt
+ml/results/cv/2d/pred_*.npz
+ml/results/cv/25d_scratch/pred_*.npz
+ml/results/final/
+ml/results/logs/
+
+# Office
+~$*
