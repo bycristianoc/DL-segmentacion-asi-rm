@@ -30,10 +30,6 @@ export function Intro({ health, examples, connection, dragging, onFiles, onExamp
         <p className="lead">
           Cargue una resonancia magnética coronal oblicua con secuencia de inversión-recuperación con tau corto (STIR). Un modelo de aprendizaje profundo marca en cada corte la línea articular y el hueso subcondral de ambos lados.
         </p>
-        <p className="fact">
-          Entrenado con <span className="mono">9</span> estudios. Análisis en unos <span className="mono">3</span> segundos.
-        </p>
-
         <div className="actions">
           <button type="button" className="btn btn-primary" onClick={() => fileInput.current?.click()} disabled={connection !== "ok"}>
             <IconUpload /> Elegir archivo

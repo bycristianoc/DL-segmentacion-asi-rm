@@ -83,8 +83,6 @@ button { cursor: pointer; }
 }
 .intro h1 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 500; margin: 0; max-width: 16ch; text-wrap: balance; }
 .intro .lead { color: var(--muted); font-size: 17px; line-height: 1.55; margin: 20px 0 0; max-width: 46ch; }
-.intro .fact { margin: 20px 0 0; font-size: 14px; color: var(--ink); }
-.intro .fact .mono { color: var(--accent); font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .academic-note { margin: 36px 0 0; padding-left: 14px; border-left: 2px solid var(--accent); font-size: 13px; color: var(--muted); max-width: 52ch; }
 .drop-hint { margin: 14px 0 0; font-size: 13px; color: var(--muted); max-width: 52ch; }
