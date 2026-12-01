@@ -35,9 +35,16 @@ Pruebas: `cd api && .venv/bin/python -m pytest -q` · `cd web && npm run lint &&
 
 `rama de trabajo → PR → dev → PR → main`. Solo `main` despliega. Ver [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
-## Estado
+## Qué hace
 
-La API expone `/health` y `/examples`; el análisis de estudios y el visor están pendientes.
+1. Se carga un estudio: carpeta o `.zip` DICOM, NIfTI, `.raw` o una imagen. También hay tres casos de prueba.
+2. La API (`POST /analyze`) lee el estudio, lo lleva a la orientación de entrenamiento y segmenta cada corte con el
+   ensamble de 3 U-Net 2.5D.
+3. El visor muestra las marcas, el mapa de certeza, el tamaño por corte y los cortes a revisar, y permite
+   descargar la región en NIfTI.
+
+Los casos de prueba se analizan solo con la red que no los vio al entrenar. Límites y desempeño real:
+`docs/REVISION_EXHAUSTIVA.md`.
 
 ## Datos
 

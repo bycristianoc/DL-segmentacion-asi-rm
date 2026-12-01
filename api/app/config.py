@@ -5,6 +5,7 @@ from pathlib import Path
 API_DIR = Path(__file__).resolve().parent.parent
 MODEL_DIR = Path(os.getenv("MODEL_DIR", API_DIR / "model"))
 EXAMPLES_DIR = Path(os.getenv("EXAMPLES_DIR", API_DIR / "examples"))
+MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "30"))  # Cloud Run admite 32 MiB por petición con HTTP/1
 
 
 def allowed_origins() -> list[str]:

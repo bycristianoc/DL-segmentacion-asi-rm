@@ -10,3 +10,7 @@ pillow==13.0.0
 fastapi==0.165.0
 uvicorn[standard]==0.55.0
 python-multipart==0.0.34
+pydicom==3.0.2
+pylibjpeg==2.1.0
+pylibjpeg-libjpeg==2.5.0
+pylibjpeg-openjpeg==2.6.0

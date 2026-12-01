@@ -28,5 +28,22 @@
  ],
  "train_info": "ensamble de los modelos de validaci\u00f3n cruzada (cada uno con parada temprana)",
  "cv_dice_mean": 0.643640505357638,
- "cv_dice_std": 0.03749150316414449
+ "cv_dice_std": 0.03749150316414449,
+ "test_cases": {
+  "fold0.pt": [
+   "SIJ_2",
+   "SIJ_3",
+   "SIJ_4"
+  ],
+  "fold1.pt": [
+   "SIJ_1",
+   "SIJ_5",
+   "SIJ_6"
+  ],
+  "fold2.pt": [
+   "SIJ_7",
+   "SIJ_8",
+   "SIJ_9"
+  ]
+ }
 }

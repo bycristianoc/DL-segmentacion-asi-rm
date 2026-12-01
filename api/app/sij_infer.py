@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import cv2
@@ -25,12 +25,39 @@ class Volume:
     data: np.ndarray                    # (z, y, x) intensidades originales
     spacing: tuple[float, float, float] | None  # (x, y, z) en mm, si se conoce
     name: str
+    orientation_known: bool = False     # True si el archivo traía orientación real y se llevó a la estándar
+    image_left: str | None = None       # a qué lado del paciente corresponde la izquierda de la imagen
+    source: str = "desconocido"         # nifti | raw | imagen | dicom | npz
+    series_description: str | None = None
 
 
-FORMATS_MSG = ("Formatos admitidos: volumen NIfTI (.nii o .nii.gz), volumen .raw del conjunto público de Gut "
+FORMATS_MSG = ("Formatos admitidos: estudio DICOM (todos sus archivos o un .zip), volumen NIfTI (.nii o .nii.gz) "
                "o una imagen de un corte (.png, .jpg).")
 MAX_VOXELS = 80_000_000   # ~300 cortes de 512 x 512: más que eso no es una RM de sacroilíacas y agotaría la memoria
 MIN_SIDE = 64
+
+
+STANDARD_AXCODES = ("L", "I", "P")  # columnas hacia la izquierda del paciente, filas hacia abajo, cortes de anterior a posterior
+
+
+def _placeholder_affine(affine: np.ndarray) -> bool:
+    """Los NIfTI de este proyecto (y muchos .nii sin calibrar) traen una matriz diagonal positiva sin
+    desplazamiento: no dice nada de la orientación real y se deja el arreglo como está."""
+    m = np.asarray(affine, dtype=float)
+    lin = m[:3, :3]
+    return bool(np.allclose(lin, np.diag(np.diag(lin))) and (np.diag(lin) > 0).all() and np.allclose(m[:3, 3], 0))
+
+
+def _to_standard_orientation(arr: np.ndarray, affine: np.ndarray, zooms: tuple[float, ...]):
+    from nibabel.orientations import apply_orientation, axcodes2ornt, io_orientation, ornt_transform
+
+    tr = ornt_transform(io_orientation(affine), axcodes2ornt(STANDARD_AXCODES))
+    out = apply_orientation(arr, tr)
+    new_zooms = [0.0, 0.0, 0.0]
+    for i_in, (i_out, _flip) in enumerate(tr):
+        new_zooms[int(i_out)] = float(zooms[i_in])
+    spacing = tuple(new_zooms) if all(z > 0 for z in new_zooms) and tuple(new_zooms) != (1.0, 1.0, 1.0) else None
+    return out, spacing
 
 
 def load_volume(path: str | Path) -> Volume:
@@ -55,7 +82,7 @@ def load_volume(path: str | Path) -> Volume:
             raise ValueError("El contenido del archivo .raw no coincide con el tamaño que indica su nombre "
                              f"({n} cortes de {h}×{w}); puede estar incompleto o renombrado.")
         data = np.frombuffer(buf, dtype=">u2").reshape(n, h, w).astype(np.float32)
-        vol = Volume(data, None, name)
+        vol = Volume(data, None, name, source="raw")
     elif low.endswith((".nii", ".nii.gz")):
         import nibabel as nib
 
@@ -72,7 +99,14 @@ def load_volume(path: str | Path) -> Volume:
             raise ValueError("El archivo NIfTI no contiene un volumen de imagen (se esperan 3 dimensiones).")
         zooms = tuple(float(s) for s in img.header.get_zooms()[:3])
         spacing = zooms if len(zooms) == 3 and all(s > 0 for s in zooms) and zooms != (1.0, 1.0, 1.0) else None
-        vol = Volume(arr.transpose(2, 1, 0), spacing, name)
+        known = False
+        if arr.ndim == 3 and not _placeholder_affine(img.affine):
+            # El archivo declara su orientación (p. ej. la salida de dcm2niix o de 3D Slicer): se lleva a la
+            # orientación con la que se entrenó la red, para que no importe cómo se guardó.
+            arr, spacing = _to_standard_orientation(arr, img.affine, zooms)
+            known = True
+        vol = Volume(arr.transpose(2, 1, 0), spacing, name, orientation_known=known,
+                     image_left="derecha del paciente" if known else None, source="nifti")
     elif low.endswith(".npz"):
         try:
             d = np.load(path)
@@ -84,19 +118,19 @@ def load_volume(path: str | Path) -> Volume:
             arr = arr[None]
         if arr.ndim != 3:
             raise ValueError("El archivo .npz no contiene un volumen de imagen (se esperan 3 dimensiones).")
-        vol = Volume(arr, None, name)
+        vol = Volume(arr, None, name, source="npz")
     elif low.endswith((".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp")):
         img = cv2.imdecode(np.frombuffer(path.read_bytes(), np.uint8), cv2.IMREAD_UNCHANGED)  # admite tildes en la ruta
         if img is None:
             raise ValueError("No se pudo leer la imagen; puede estar dañada.")
         if img.ndim == 3:
             img = cv2.cvtColor(img, cv2.COLOR_BGRA2GRAY if img.shape[2] == 4 else cv2.COLOR_BGR2GRAY)
-        vol = Volume(img.astype(np.float32)[None], None, name)
+        vol = Volume(img.astype(np.float32)[None], None, name, source="imagen")
     elif low.endswith(".gz"):
         raise ValueError(f"El archivo comprimido no es un NIfTI (.nii.gz). {FORMATS_MSG}")
     elif low.endswith((".dcm", ".dicom", ".zip")):
-        raise ValueError("Todavía no se admiten estudios DICOM; conviértalo antes a NIfTI (por ejemplo con "
-                         f"dcm2niix o 3D Slicer). {FORMATS_MSG}")
+        raise ValueError("Para un estudio DICOM seleccione todos sus archivos a la vez o comprímalos en un .zip. "
+                         f"{FORMATS_MSG}")
     else:
         raise ValueError(f"Este tipo de archivo no se puede analizar. {FORMATS_MSG}")
     return validate_volume(vol)
@@ -114,7 +148,7 @@ def validate_volume(vol: Volume) -> Volume:
         data = np.nan_to_num(data, nan=0.0, posinf=0.0, neginf=0.0)
     if float(data.max()) - float(data.min()) < 1e-6:
         raise ValueError("La imagen está vacía (todos los píxeles tienen el mismo valor).")
-    return Volume(np.ascontiguousarray(data, dtype=np.float32), vol.spacing, vol.name)
+    return replace(vol, data=np.ascontiguousarray(data, dtype=np.float32))
 
 
 def normalize(vol: np.ndarray, p_low: float = 0.5, p_high: float = 99.5) -> np.ndarray:
@@ -143,7 +177,7 @@ class SIJSegmenter:
         return np.stack([vol01[i] for i in idx], axis=-1)
 
     @torch.no_grad()
-    def predict_prob(self, vol01: np.ndarray, batch: int = 8) -> np.ndarray:
+    def predict_prob(self, vol01: np.ndarray, batch: int = 8, models: list | None = None) -> np.ndarray:
         n, h, w = vol01.shape
         s = self.cfg["size"]
         xs = np.stack([cv2.resize(self._stack(vol01, z), (s, s), interpolation=cv2.INTER_AREA).transpose(2, 0, 1)
@@ -152,7 +186,7 @@ class SIJSegmenter:
         for i in range(0, n, batch):
             x = torch.from_numpy(xs[i:i + batch]).float()
             # ensamble: promedio de las probabilidades de los modelos de cada fold
-            p = torch.stack([torch.sigmoid(m(x))[:, 0] for m in self.models]).mean(0).numpy()
+            p = torch.stack([torch.sigmoid(m(x))[:, 0] for m in (models or self.models)]).mean(0).numpy()
             out.append(p)
         p = np.concatenate(out)
         return np.stack([cv2.resize(pi, (w, h), interpolation=cv2.INTER_LINEAR) for pi in p]).astype(np.float32)
@@ -169,10 +203,11 @@ class SIJSegmenter:
         keep = [i + 1 for i in order if sizes[i] >= min_vox]
         return np.isin(lab, keep)
 
-    def segment(self, vol: Volume) -> dict:
+    def segment(self, vol: Volume, networks: list[int] | None = None) -> dict:
+        """networks: índices de las redes del ensamble a usar (por defecto, todas)."""
         t0 = time.time()
         vol01 = normalize(vol.data)
-        prob = self.predict_prob(vol01)
+        prob = self.predict_prob(vol01, models=[self.models[i] for i in networks] if networks else None)
         mask = self.postprocess(prob)
         labels = split_sides(mask)
         st = stats(labels, vol.spacing)

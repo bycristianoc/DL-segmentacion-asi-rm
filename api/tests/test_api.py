@@ -14,12 +14,12 @@ def client():
 def test_health_carga_el_ensamble(client):
     r = client.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "models": 3, "mode": "2.5d", "encoder": "resnet18"}
+    assert r.json() == {"status": "ok", "models": 3, "mode": "2.5d", "encoder": "resnet18", "max_upload_mb": 30}
 
 
 def test_lista_de_ejemplos(client):
     ids = [e["id"] for e in client.get("/examples").json()]
-    assert "SIJ_3" in ids and len(ids) == 3
+    assert ids == ["SIJ_3", "SIJ_6", "SIJ_9"]
 
 
 def test_cors_solo_para_el_frontend(client):

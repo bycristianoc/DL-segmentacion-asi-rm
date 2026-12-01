@@ -5,6 +5,7 @@ services:
     build: ./api
     environment:
       ALLOWED_ORIGINS: http://localhost:3000
+      MAX_UPLOAD_MB: "250"  # en local no aplica el límite de 32 MiB de Cloud Run
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
