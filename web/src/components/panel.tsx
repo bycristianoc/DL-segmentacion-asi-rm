@@ -87,7 +87,10 @@ export function Panel({ study, z, view, onGo, brightness, contrast, onBrightness
         ) : (
           <>
             <p className="finding">
-              Se delimitó la región en <b>{r.slices_with_region} de {s.slices} cortes</b>, del {r.range![0] + 1} al {r.range![1] + 1}.
+              El modelo encontró la articulación en los cortes <b>{r.range![0] + 1} a {r.range![1] + 1}</b>
+              {r.slices_with_region === r.range![1] - r.range![0] + 1
+                ? ` (${r.slices_with_region} de los ${s.slices} del estudio).`
+                : `, en ${r.slices_with_region} de los ${s.slices} cortes del estudio.`}
             </p>
             <div className="sides">
               <div className="side">
